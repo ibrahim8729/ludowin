@@ -55,12 +55,12 @@
 <div id="liveMatchBoard" class="card hide" style="margin-top:16px"><h2>🎲 LIVE LUDO MATCH</h2><div id="matchInfo">ম্যাচ লোড হচ্ছে...</div><div id="ludoBoard" style="display:block;max-width:360px;margin:15px auto"></div><div id="diceInfo" style="text-align:center;font-size:20px;margin:12px"></div><div id="tokenControls" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div><button class="btn secondary full" onclick="closeLiveMatch()">বোর্ড লুকান</button><button class="btn full" style="background:linear-gradient(135deg,#ffb1b1,#d93030);color:#300" onclick="leaveLiveMatch()">ম্যাচ ছেড়ে দিন</button></div>
 </section>
 <section id="wallet" class="page"><div class="title"><h2>💰 My Wallet</h2></div><div class="hero"><div class="eyebrow">AVAILABLE BALANCE</div><h1 id="walletBalance">৳0</h1><p>অ্যাডমিন অনুমোদিত ব্যালেন্স</p></div><div class="grid2"><button class="btn" onclick="showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="showMoney('withdraw')">↗ Withdraw</button></div><div class="card hide" id="moneyForm"><h3 id="moneyTitle">Deposit Request</h3><div id="payInfo" class="notice">
-<b>নিচের আপনার পছন্দের মাধ্যমটি নির্বাচন করে Send Money করুন</b>
+<b>এটি শুধু পরীক্ষামূলক অ্যাপ — কোনো টাকা পাঠাবেন না</b>
 <div class="pay-brand-list">
-<div class="pay-brand"><span class="pay-logo bkash-logo">bK</span><span><b>bKash Personal</b><strong>01730978082</strong><small>Send Money করুন</small></span></div>
-<div class="pay-brand"><span class="pay-logo nagad-logo">N</span><span><b>Nagad Personal</b><strong>01730978082</strong><small>Send Money করুন</small></span></div>
+<div class="pay-brand"><span class="pay-logo bkash-logo">bK</span><span><b>bKash</b><strong>TEST MODE</strong><small>কোনো বাস্তব টাকা পাঠাবেন না</small></span></div>
+<div class="pay-brand"><span class="pay-logo nagad-logo">N</span><span><b>Nagad</b><strong>TEST MODE</strong><small>কোনো বাস্তব টাকা পাঠাবেন না</small></span></div>
 </div>
-<small>টাকা পাঠানোর পর সঠিক Transaction ID লিখে Deposit Request Submit করুন। অ্যাডমিন যাচাই করে অনুমোদন করবেন।</small>
+<small>পরীক্ষার সময় বাস্তব Deposit ও Withdraw বন্ধ রাখা হয়েছে।</small>
 </div><div class="field"><label>পরিমাণ (৳)</label><input id="moneyAmount" type="number" min="50" placeholder="টাকার পরিমাণ"></div><div class="field"><label>পেমেন্ট মাধ্যম</label><select id="moneyMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></div><div class="field"><label id="walletLabel">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="moneyWallet" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field" id="trxField"><label>Transaction ID</label><input id="moneyTrx" placeholder="সম্পূর্ণ TrxID লিখুন" minlength="8" maxlength="80" autocomplete="off" autocapitalize="characters"></div><button class="btn full" onclick="submitMoney()">REQUEST SUBMIT</button><button class="btn secondary full" onclick="$('moneyForm').classList.add('hide')">বাতিল</button></div><div class="notice">Deposit ন্যূনতম ৳৫০। Withdraw ন্যূনতম ৳২০০। সব অনুরোধ অ্যাডমিন যাচাই করবেন।</div></section>
 <section id="history" class="page"><div class="title"><h2>📜 Game & Wallet History</h2><span>REQUESTS</span></div><div class="card" id="historyList">লোড হচ্ছে…</div></section>
 <section id="profile" class="page">
