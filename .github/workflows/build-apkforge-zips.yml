@@ -1,0 +1,56 @@
+name: Build APK Forge ZIPs
+on:
+  push:
+    branches:
+      - ludowin-fixes-20261207
+    paths:
+      - "static/index.html"
+      - "static/admin.html"
+      - ".github/workflows/build-apkforge-zips.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare customer package
+        run: |
+          mkdir -p package/customer
+          cp static/index.html package/customer/index.html
+          cat > package/customer/README_APKFORGE.txt <<'EOF'
+          LUDOWIN CUSTOMER APP
+          Package ID: com.ludowin.game
+          Theme: Royal Purple / Gold
+          API: https://ludowin-fixes-test-production.up.railway.app
+          Upload this ZIP to APK Forge. Set the package ID exactly as shown.
+          EOF
+      - name: Prepare admin package
+        run: |
+          mkdir -p package/admin
+          cp static/admin.html package/admin/index.html
+          cat > package/admin/README_APKFORGE.txt <<'EOF'
+          LUDOWIN ADMIN PANEL
+          Package ID: com.ludowin.admin
+          Theme: Royal Purple / Gold
+          API: https://ludowin-fixes-test-production.up.railway.app
+          Upload this ZIP to APK Forge. Set the package ID exactly as shown.
+          EOF
+      - name: Upload Customer ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: LUDOWIN_CUSTOMER
+          path: package/customer/
+          if-no-files-found: error
+          compression-level: 9
+      - name: Upload Admin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: LUDOWIN_ADMIN
+          path: package/admin/
+          if-no-files-found: error
+          compression-level: 9
