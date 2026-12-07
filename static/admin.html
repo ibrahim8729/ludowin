@@ -149,11 +149,10 @@ $('referralInfo').innerHTML=`মোট Referral: <b>${r.total}</b><br>সফল 
 }catch(e){$('referralInfo').textContent=e.message}
 }
 
-if(key){
-$('login').classList.add('hidden');
-$('panel').classList.remove('hidden');
-loadAll().catch(()=>{localStorage.removeItem('ludowin_admin_key');key='';$('panel').classList.add('hidden');$('login').classList.remove('hidden')});
-}
+// Always show the Admin Login screen on page open.
+// Do not silently reuse an old browser token; authenticate explicitly.
+localStorage.removeItem('ludowin_admin_key');
+key='';
 
 async function sendNotice(){
 let title=$('noticeTitle').value.trim();
