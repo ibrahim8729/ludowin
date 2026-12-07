@@ -196,7 +196,7 @@ def deposit(x: MoneyRequest, authorization: str = Header(default="")):
     method = x.method.strip().lower()
     if method not in ("bkash", "nagad"):
         raise HTTPException(400, "Choose bKash or Nagad")
-    trx = x.trx.strip()
+    trx = x.trx.strip().upper()
     if len(trx) < 8 or not re.fullmatch(r"[A-Za-z0-9]+", trx):
         raise HTTPException(400, "Enter the complete Transaction ID from your bKash/Nagad SMS or app history")
     wallet_digits = re.sub(r"\D", "", x.wallet)
