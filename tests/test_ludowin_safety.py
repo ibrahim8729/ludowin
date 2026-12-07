@@ -186,6 +186,9 @@ def test_customer_and_admin_use_custom_dialogs_and_home_shortcuts():
     assert 'onclick="go(\'wallet\');showMoney(\'deposit\')"' in customer
     assert 'onclick="go(\'wallet\');showMoney(\'withdraw\')"' in customer
     assert "leaveLiveMatch()" in customer
+    assert "function renderLudoBoard" in customer
+    assert "setInterval(pollLiveMatch,1500)" in customer
+    assert "function possibleMoves" in customer
 
 
 def test_ludo_four_tokens_capture_turns_and_normal_winner_payout(app_client):
@@ -219,6 +222,10 @@ def test_ludo_four_tokens_capture_turns_and_normal_winner_payout(app_client):
     assert moved.status_code == 200 and moved.json()["captured"] is True
     assert moved.json()["state"]["players"]["2"][0] == -1
     assert moved.json()["turn_user_id"] is not None
+    # The opponent account must immediately read the same authoritative match state.
+    synced = client.get(f"/api/matches/{match_id}", headers={"Authorization": f"Bearer {p2}"})
+    assert synced.status_code == 200
+    assert main.json.loads(synced.json()["state_json"])["players"]["2"][0] == -1
 
     # Complete the final token move and verify one server-side prize settlement.
     final_state = {"players": {"1": [55, 56, 56, 56], "2": [-1, -1, -1, -1]},
