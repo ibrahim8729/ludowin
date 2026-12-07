@@ -423,10 +423,17 @@ def join_match(x: MatchJoin, authorization: str = Header(default="")):
         """, (u["id"], u["id"])).fetchone()
 
         if existing:
-            if existing["status"] == "waiting" and existing["player2_id"] is None:
-                return {"match_id": existing["id"], "status": "waiting",
-                        "message": "Waiting for another player"}
-            raise HTTPException(409, "You already have an active match")
+            # Reconnect to the player's current match instead of returning
+            # HTTP 409 when the player taps JOIN again or reloads the app.
+            return {
+                "match_id": existing["id"],
+                "status": existing["status"],
+                "message": (
+                    "Waiting for another player"
+                    if existing["status"] == "waiting" and existing["player2_id"] is None
+                    else "Resuming your active match"
+                )
+            }
 
         waiting = c.execute("""
             SELECT * FROM matches
