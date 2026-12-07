@@ -319,3 +319,24 @@ def test_expired_admin_session_is_rejected(app_client):
         conn.execute("UPDATE admin_sessions SET expires_at=? WHERE token=?", (old, key))
     response = client.get("/api/admin/summary", headers={"x-admin-key": key})
     assert response.status_code == 401
+
+
+def test_test_mode_hard_blocks_real_money_endpoints(app_client, monkeypatch):
+    client, _ = app_client
+    monkeypatch.setattr(main, "PAYMENTS_ENABLED", False)
+    signup = client.post("/api/signup", json={
+        "username": "Test Only", "phone": "01744444444", "password": "pass123"
+    })
+    token = signup.json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    deposit = client.post("/api/deposit", headers=headers, json={
+        "amount": 100, "method": "bkash", "wallet": "01733333333", "trx": "TESTMODE123456"
+    })
+    withdraw = client.post("/api/withdraw", headers=headers, json={
+        "amount": 200, "method": "nagad", "wallet": "01733333333", "trx": "TESTMODE654321"
+    })
+    assert deposit.status_code == 403
+    assert withdraw.status_code == 403
+    assert "disabled" in deposit.json()["detail"]
+    assert "disabled" in withdraw.json()["detail"]
