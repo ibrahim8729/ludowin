@@ -31,7 +31,24 @@ def db():
     c.row_factory = sqlite3.Row
     return c
 
-def pw_hash(p): return hashlib.sha256(p.encode()).hexdigest()
+def pw_hash(p):
+    salt = secrets.token_bytes(16)
+    rounds = 310000
+    digest = hashlib.pbkdf2_hmac("sha256", p.encode("utf-8"), salt, rounds)
+    return "pbkdf2_sha256$" + str(rounds) + "$" + salt.hex() + "$" + digest.hex()
+
+def pw_verify(p, stored):
+    try:
+        if stored.startswith("pbkdf2_sha256$"):
+            scheme, rounds, salt_hex, digest_hex = stored.split("$", 3)
+            calculated = hashlib.pbkdf2_hmac(
+                "sha256", p.encode("utf-8"), bytes.fromhex(salt_hex), int(rounds)
+            ).hex()
+            return secrets.compare_digest(calculated, digest_hex)
+        # Legacy SHA-256 hashes remain verifiable and are upgraded after successful login.
+        return secrets.compare_digest(hashlib.sha256(p.encode("utf-8")).hexdigest(), stored)
+    except (ValueError, TypeError):
+        return False
 def init():
     with db() as c:
         c.executescript("""
@@ -190,7 +207,11 @@ def signup(x: Signup):
 @app.post("/api/login")
 def login(x: Login):
     with db() as c:
-        u=c.execute("SELECT * FROM users WHERE phone=? AND password=?",(x.phone,pw_hash(x.password))).fetchone()
+        u=c.execute("SELECT * FROM users WHERE phone=?",(x.phone,)).fetchone()
+        if not u or not pw_verify(x.password, u["password"]):
+            raise HTTPException(401,"Wrong phone or password")
+        if not u["password"].startswith("pbkdf2_sha256$"):
+            c.execute("UPDATE users SET password=? WHERE id=?",(pw_hash(x.password),u["id"]))
         if not u: raise HTTPException(401,"Wrong phone or password")
         if u["status"] == "blocked": raise HTTPException(403,"Account blocked. Contact support.")
         token=secrets.token_urlsafe(32)
