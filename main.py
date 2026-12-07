@@ -1,5 +1,5 @@
 import os, sqlite3, hashlib, secrets, json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import HTMLResponse, FileResponse
@@ -47,7 +47,8 @@ def init():
             created TEXT,
             paid_at TEXT
         );
-        """)
+
+        CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created TEXT NOT NULL);        """)
         cols = [r["name"] for r in c.execute("PRAGMA table_info(users)").fetchall()]
         if "status" not in cols:
             c.execute("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'active'")
@@ -118,8 +119,18 @@ def get_user(token):
     return u
 
 def admin_auth(x_admin_key):
-    if not x_admin_key or x_admin_key != pw_hash(ADMIN_PASSWORD):
-        raise HTTPException(401,"Admin login required")
+    if not x_admin_key:
+        raise HTTPException(401, "Admin login required")
+    with db() as c:
+        session = c.execute(
+            "SELECT expires_at FROM admin_sessions WHERE token=?",
+            (x_admin_key,)
+        ).fetchone()
+        if not session:
+            raise HTTPException(401, "Admin session expired. Please login again.")
+        if session["expires_at"] <= datetime.utcnow().isoformat():
+            c.execute("DELETE FROM admin_sessions WHERE token=?", (x_admin_key,))
+            raise HTTPException(401, "Admin session expired. Please login again.")
 
 class Signup(BaseModel):
     username: str = Field(min_length=2, max_length=30)
@@ -210,8 +221,25 @@ def history(authorization: str = Header(default="")):
 
 @app.post("/api/admin/login")
 def admin_login(x: Login):
-    if x.phone != ADMIN_USER or x.password != ADMIN_PASSWORD: raise HTTPException(401,"Invalid admin credentials")
-    return {"admin_key":pw_hash(ADMIN_PASSWORD)}
+    if x.phone != ADMIN_USER or x.password != ADMIN_PASSWORD:
+        raise HTTPException(401, "Invalid admin credentials")
+    token = secrets.token_urlsafe(40)
+    now = datetime.utcnow()
+    expires = (now + timedelta(hours=12)).isoformat()
+    with db() as c:
+        c.execute("DELETE FROM admin_sessions WHERE expires_at<=?", (now.isoformat(),))
+        c.execute(
+            "INSERT INTO admin_sessions(token,expires_at,created) VALUES(?,?,?)",
+            (token, expires, now.isoformat())
+        )
+    return {"admin_key": token, "expires_at": expires}
+
+@app.post("/api/admin/logout")
+def admin_logout(x_admin_key: str = Header(default="")):
+    if x_admin_key:
+        with db() as c:
+            c.execute("DELETE FROM admin_sessions WHERE token=?", (x_admin_key,))
+    return {"ok": True}
 
 @app.get("/api/admin/requests")
 def admin_requests(x_admin_key: str = Header(default="")):
