@@ -106,6 +106,13 @@ def ensure_match_schema():
         for name, definition in additions.items():
             if name not in cols:
                 c.execute(f"ALTER TABLE matches ADD COLUMN {name} {definition}")
+        c.execute("""CREATE TABLE IF NOT EXISTS platform_ledger(
+            id INTEGER PRIMARY KEY,
+            match_id INTEGER NOT NULL UNIQUE,
+            amount INTEGER NOT NULL,
+            kind TEXT DEFAULT 'platform_fee',
+            created TEXT NOT NULL
+        )""")
         c.execute("CREATE INDEX IF NOT EXISTS idx_matches_waiting ON matches(status, game_id, entry_fee, winning_price)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_matches_players ON matches(player1_id, player2_id)")
 
@@ -305,6 +312,8 @@ def admin_match_report(x_admin_key: str = Header(default="")):
                    p1.username AS player1_name,m.player2_id,
                    p2.username AS player2_name,m.entry_fee,m.winning_price,
                    m.app_fee,m.status,m.winner_id,w.username AS winner_name,
+                   CASE WHEN m.winner_id=m.player1_id THEN p2.username
+                        WHEN m.winner_id=m.player2_id THEN p1.username ELSE NULL END AS loser_name,
                    m.created,m.updated
             FROM matches m
             LEFT JOIN games g ON g.id=m.game_id
@@ -318,14 +327,22 @@ def admin_match_report(x_admin_key: str = Header(default="")):
             FROM ledger l JOIN users u ON u.id=l.user_id
             WHERE l.kind='match_refund' ORDER BY l.id DESC LIMIT 300
         """).fetchall()]
+        platform_fees = c.execute(
+            "SELECT COALESCE(SUM(amount),0) FROM platform_ledger"
+        ).fetchone()[0]
+        platform_entries = [dict(r) for r in c.execute("""
+            SELECT match_id,amount,kind,created FROM platform_ledger
+            ORDER BY match_id DESC LIMIT 300
+        """).fetchall()]
         totals = {
             "matches": len(matches),
             "completed": sum(1 for m in matches if m["status"] == "completed"),
             "cancelled": sum(1 for m in matches if m["status"] == "cancelled"),
-            "platform_fees": sum(int(m["app_fee"] or 0) for m in matches if m["status"] == "completed"),
+            "platform_fees": int(platform_fees or 0),
             "refund_total": sum(int(r["amount"] or 0) for r in refunds)
         }
-    return {"totals": totals, "matches": matches, "refunds": refunds}
+    return {"totals": totals, "matches": matches,
+            "platform_entries": platform_entries, "refunds": refunds}
 
 @app.get("/api/admin/users")
 def admin_users(x_admin_key: str = Header(default="")):
@@ -726,6 +743,14 @@ def move_ludo_token(match_id: int, token_index: int,
 
                 notice(c, u["id"], "You won!",
                        f"Match #{match_id}: Winning Prize ৳{prize} credited.")
+                loser_id = m["player2_id"] if u["id"] == m["player1_id"] else m["player1_id"]
+                if loser_id:
+                    notice(c, loser_id, "Match completed",
+                           f"Match #{match_id}: you lost. The winner received ৳{prize}.")
+                c.execute("""
+                    INSERT OR IGNORE INTO platform_ledger(match_id,amount,kind,created)
+                    VALUES(?,?,?,?)
+                """, (match_id, int(m["app_fee"]), "platform_fee", now))
             else:
                 raise HTTPException(409, "Prize was already paid")
 
@@ -845,6 +870,10 @@ def leave_match(match_id: int, authorization: str = Header(default="")):
             """, (opponent, now, match_id))
             notice(c, opponent, "You won — opponent left",
                    f"Match #{match_id}: opponent left after play began. ৳{prize} prize credited.")
+            c.execute("""
+                INSERT OR IGNORE INTO platform_ledger(match_id,amount,kind,created)
+                VALUES(?,?,?,?)
+            """, (match_id, int(m["app_fee"]), "platform_fee", now))
             notice(c, u["id"], "Match lost",
                    f"Match #{match_id}: you left after the first move. The opponent won.")
         return {"status": "completed", "winner_id": opponent,
