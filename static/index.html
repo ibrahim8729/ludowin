@@ -51,8 +51,8 @@
 <div id="appView" class="hide"><section id="home" class="page active"><div class="hero"><div class="eyebrow">WELCOME TO LUDOWIN</div><h1>খেলুন, জিতুন, আনন্দ করুন!</h1><p>আপনার Ludo journey শুরু হোক আজই।</p><button class="btn" onclick="go('tournament')">টুর্নামেন্ট দেখুন →</button></div><div class="grid2"><div class="card"><small>WALLET BALANCE</small><h2 id="homeBalance">৳0</h2></div><div class="card"><small>ACCOUNT</small><h2 style="font-size:16px">ACTIVE</h2></div></div><div class="title"><h2>চলমান টুর্নামেন্ট</h2><span>COMING SOON</span></div><div class="card"><b>🏆 Daily Ludo Challenge</b><p class="muted">লাইভ ম্যাচ ও টুর্নামেন্ট শিগগিরই চালু হবে।</p></div></section>
 <section id="tournament" class="page">
 <div class="title"><h2>🏆 Tournament</h2><span id="gameCount">ACTIVE GAMES</span></div>
-<div id="customerGameList"><div class="card">গেম লোড হচ্ছে...</div></div>
-<div id="liveMatchBoard" class="card hide" style="margin-top:16px"><h2>🎲 LIVE LUDO MATCH</h2><div id="matchInfo">ম্যাচ লোড হচ্ছে...</div><div id="ludoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:360px;margin:15px auto"></div><div id="diceInfo" style="text-align:center;font-size:20px;margin:12px"></div><div id="tokenControls" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div><button class="btn secondary full" onclick="closeLiveMatch()">ম্যাচ বোর্ড বন্ধ করুন</button></div>
+<div id="customerOffers"><div class="card">Offers লোড হচ্ছে...</div></div><div id="customerGameList"><div class="card">গেম লোড হচ্ছে...</div></div>
+<div id="liveMatchBoard" class="card hide" style="margin-top:16px"><h2>🎲 LIVE LUDO MATCH</h2><div id="matchInfo">ম্যাচ লোড হচ্ছে...</div><div id="ludoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:360px;margin:15px auto"></div><div id="diceInfo" style="text-align:center;font-size:20px;margin:12px"></div><div id="tokenControls" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div><button class="btn secondary full" onclick="closeLiveMatch()">বোর্ড লুকান</button><button class="btn full" style="background:linear-gradient(135deg,#ffb1b1,#d93030);color:#300" onclick="leaveLiveMatch()">ম্যাচ ছেড়ে দিন</button></div>
 </section>
 <section id="wallet" class="page"><div class="title"><h2>💰 My Wallet</h2></div><div class="hero"><div class="eyebrow">AVAILABLE BALANCE</div><h1 id="walletBalance">৳0</h1><p>অ্যাডমিন অনুমোদিত ব্যালেন্স</p></div><div class="grid2"><button class="btn" onclick="showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="showMoney('withdraw')">↗ Withdraw</button></div><div class="card hide" id="moneyForm"><h3 id="moneyTitle">Deposit Request</h3><div id="payInfo" class="notice">
 <b>নিচের আপনার পছন্দের মাধ্যমটি নির্বাচন করে Send Money করুন</b>
@@ -125,7 +125,21 @@ function changeLanguage(lang){lwLanguage=lang;localStorage.setItem('lwLanguage',
 function gameSafe(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+async function loadCustomerOffers(){
+ const box=$('customerOffers');if(!box)return;
+ try{const r=await fetch('/api/offers');if(!r.ok)throw Error('Offers unavailable');const offers=await r.json();
+ box.innerHTML=offers.length?'<div class="title"><h2>🎁 বিশেষ অফার</h2><span>OFFERS</span></div>'+offers.map(o=>'<div class="card">'+(o.image?'<img src="'+gameSafe(o.image)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px">':'')+'<b>'+gameSafe(o.title)+'</b><p class="muted">'+gameSafe(o.description)+'</p>'+(o.link?'<a href="'+gameSafe(o.link)+'" target="_blank" rel="noopener" style="color:#ffd700">বিস্তারিত দেখুন ↗</a>':'')+'</div>').join(''):'<div class="card"><b>🎁 কোনো অফার নেই</b><p class="muted">নতুন অফার এলে এখানে দেখাবে।</p></div>';
+ }catch(e){box.innerHTML='<div class="card">Offer লোড করা যায়নি।</div>';}
+}
+async function leaveLiveMatch(){
+ if(!liveMatchId)return;
+ if(!confirm('ম্যাচ ছেড়ে দিতে চান? প্রথম চালের আগে এন্ট্রি ফি ফেরত হবে; প্রথম চালের পরে প্রতিপক্ষ জিতবে।'))return;
+ try{const result=await api('/matches/'+liveMatchId+'/leave','POST');if(livePoll){clearInterval(livePoll);livePoll=null;}
+ $('diceInfo').textContent=result.message||'ম্যাচ শেষ';$('tokenControls').innerHTML='';$('matchInfo').textContent=result.status==='cancelled'?'ম্যাচ বাতিল — রিফান্ড সম্পন্ন':'ম্যাচ শেষ — প্রতিপক্ষ বিজয়ী';await refresh();
+ }catch(e){alert(e.message);}
+}
 async function loadGames(){
+ loadCustomerOffers();
  const box=$('customerGameList');
  if(!box)return;
  box.innerHTML='<div class="card">গেম লোড হচ্ছে...</div>';
