@@ -104,7 +104,8 @@ let title=prompt('Offer title:');if(!title)return;
 let description=prompt('Offer description:')||'';
 let image=prompt('Image URL:')||'';
 let link=prompt('Offer link:')||'';
-try{await call('/offers',{method:'POST',body:JSON.stringify({title,description,image,link})});await loadOffers();alert('Offer created')}catch(e){alert(e.message)}
+let expires_at=prompt('Expiry date (YYYY-MM-DD, blank = no expiry):')||'';
+try{await call('/offers',{method:'POST',body:JSON.stringify({title,description,image,link,expires_at})});await loadOffers();alert('Offer created')}catch(e){alert(e.message)}
 }
 async function editOffer(id){
 try{
@@ -113,7 +114,8 @@ let title=prompt('Offer title:',o.title);if(title===null)return;
 let description=prompt('Description:',o.description||'')||'';
 let image=prompt('Image URL:',o.image||'')||'';
 let link=prompt('Offer link:',o.link||'')||'';
-await call('/offers/'+id,{method:'PUT',body:JSON.stringify({title,description,image,link})});await loadOffers();alert('Offer updated')
+let expires_at=prompt('Expiry date (YYYY-MM-DD, blank = no expiry):',o.expires_at||'')||'';
+await call('/offers/'+id,{method:'PUT',body:JSON.stringify({title,description,image,link,expires_at})});await loadOffers();alert('Offer updated')
 }catch(e){alert(e.message)}
 }
 async function offerStatus(id,active){
