@@ -2,6 +2,7 @@ import os, sqlite3, hashlib, secrets, json, re
 from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -13,6 +14,13 @@ if not ADMIN_PASSWORD:
     raise RuntimeError("ADMIN_PASSWORD environment variable is required")
 
 app = FastAPI(title="LUDOWIN MVP")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["null", "https://ludowin-fixes-test-production.up.railway.app"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "x-admin-key"],
+)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def db():
