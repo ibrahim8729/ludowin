@@ -496,6 +496,12 @@ def public_games():
 def active_match(authorization: str = Header(default="")):
     u = get_user(authorization.replace("Bearer ", ""))
     with db() as c:
+        now = datetime.utcnow()
+        cutoff = (now - timedelta(minutes=10)).isoformat()
+        c.execute("""
+            UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
+            WHERE status='waiting' AND updated<?
+        """, (now.isoformat(), cutoff))
         m = c.execute("""
             SELECT id,status FROM matches
             WHERE (player1_id=? OR player2_id=?)
@@ -512,6 +518,11 @@ def join_match(x: MatchJoin, authorization: str = Header(default="")):
 
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
+        cutoff = (datetime.utcnow() - timedelta(minutes=10)).isoformat()
+        c.execute("""
+            UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
+            WHERE status='waiting' AND updated<?
+        """, (datetime.utcnow().isoformat(), cutoff))
 
         game = c.execute(
             "SELECT * FROM games WHERE id=? AND active=1", (x.game_id,)
