@@ -8,6 +8,9 @@ os.environ["ADMIN_PASSWORD"] = "test-only-admin-password"
 os.environ["ADMIN_USER"] = "admin"
 os.environ["DB_PATH"] = str(Path(tempfile.gettempdir()) / "ludowin-test-import.db")
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import pytest
 from fastapi.testclient import TestClient
 import main
@@ -179,7 +182,7 @@ def test_customer_and_admin_use_custom_dialogs_and_home_shortcuts():
     admin = Path("static/admin.html").read_text(encoding="utf-8")
     import re
     for source in (customer, admin):
-        assert not re.search(r"\\b(?:alert|confirm|prompt)\\s*\\(", source)
+        assert not re.search(r"\b(?:alert|confirm|prompt)\s*\(", source)
     assert 'onclick="go(\'wallet\');showMoney(\'deposit\')"' in customer
     assert 'onclick="go(\'wallet\');showMoney(\'withdraw\')"' in customer
     assert "leaveLiveMatch()" in customer
