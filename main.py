@@ -263,6 +263,38 @@ def admin_summary(x_admin_key: str = Header(default="")):
         withdrawals=c.execute("SELECT COALESCE(SUM(amount),0) n FROM requests WHERE kind='withdraw' AND status='paid'").fetchone()["n"]
     return {"users":users,"pending":pending,"approved_deposits":deposits,"paid_withdrawals":withdrawals}
 
+
+@app.get("/api/admin/matches")
+def admin_match_report(x_admin_key: str = Header(default="")):
+    admin_auth(x_admin_key)
+    with db() as c:
+        matches = [dict(r) for r in c.execute("""
+            SELECT m.id,m.game_id,g.name AS game_name,m.player1_id,
+                   p1.username AS player1_name,m.player2_id,
+                   p2.username AS player2_name,m.entry_fee,m.winning_price,
+                   m.app_fee,m.status,m.winner_id,w.username AS winner_name,
+                   m.created,m.updated
+            FROM matches m
+            LEFT JOIN games g ON g.id=m.game_id
+            LEFT JOIN users p1 ON p1.id=m.player1_id
+            LEFT JOIN users p2 ON p2.id=m.player2_id
+            LEFT JOIN users w ON w.id=m.winner_id
+            ORDER BY m.id DESC LIMIT 300
+        """).fetchall()]
+        refunds = [dict(r) for r in c.execute("""
+            SELECT l.id,l.user_id,u.username,u.phone,l.amount,l.ref,l.created
+            FROM ledger l JOIN users u ON u.id=l.user_id
+            WHERE l.kind='match_refund' ORDER BY l.id DESC LIMIT 300
+        """).fetchall()]
+        totals = {
+            "matches": len(matches),
+            "completed": sum(1 for m in matches if m["status"] == "completed"),
+            "cancelled": sum(1 for m in matches if m["status"] == "cancelled"),
+            "platform_fees": sum(int(m["app_fee"] or 0) for m in matches if m["status"] == "completed"),
+            "refund_total": sum(int(r["amount"] or 0) for r in refunds)
+        }
+    return {"totals": totals, "matches": matches, "refunds": refunds}
+
 @app.get("/api/admin/users")
 def admin_users(x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
