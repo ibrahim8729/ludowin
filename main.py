@@ -35,6 +35,7 @@ def init():
             description TEXT DEFAULT '',
             image TEXT DEFAULT '',
             link TEXT DEFAULT '',
+            expires_at TEXT DEFAULT '',
             active INTEGER DEFAULT 1,
             created TEXT
         );
@@ -49,6 +50,9 @@ def init():
         );
 
         CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created TEXT NOT NULL);        """)
+        offer_cols = [r["name"] for r in c.execute("PRAGMA table_info(offers)").fetchall()]
+        if "expires_at" not in offer_cols:
+            c.execute("ALTER TABLE offers ADD COLUMN expires_at TEXT DEFAULT ''")
         cols = [r["name"] for r in c.execute("PRAGMA table_info(users)").fetchall()]
         if "status" not in cols:
             c.execute("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'active'")
@@ -376,6 +380,7 @@ class OfferData(BaseModel):
     description: str = ""
     image: str = ""
     link: str = ""
+    expires_at: str = ""
 
 @app.post("/api/admin/users/{uid}/winning")
 def admin_add_winning(uid: int, amount: int, reason: str = "Match winning", x_admin_key: str = Header(default="")):
@@ -858,8 +863,8 @@ def create_offer(x: OfferData, x_admin_key: str = Header(default="")):
     now = datetime.utcnow().isoformat()
     with db() as c:
         cur = c.execute(
-            "INSERT INTO offers(title,description,image,link,created) VALUES(?,?,?,?,?)",
-            (x.title, x.description, x.image, x.link, now)
+            "INSERT INTO offers(title,description,image,link,expires_at,created) VALUES(?,?,?,?,?,?)",
+            (x.title, x.description, x.image, x.link, x.expires_at, now)
         )
         return {"ok": True, "id": cur.lastrowid}
 
@@ -868,8 +873,8 @@ def edit_offer(oid: int, x: OfferData, x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
     with db() as c:
         cur = c.execute(
-            "UPDATE offers SET title=?,description=?,image=?,link=? WHERE id=?",
-            (x.title, x.description, x.image, x.link, oid)
+            "UPDATE offers SET title=?,description=?,image=?,link=?,expires_at=? WHERE id=?",
+            (x.title, x.description, x.image, x.link, x.expires_at, oid)
         )
         if not cur.rowcount:
             raise HTTPException(404, "Offer not found")
@@ -897,7 +902,7 @@ def delete_offer(oid: int, x_admin_key: str = Header(default="")):
 def public_offers():
     with db() as c:
         return [dict(r) for r in c.execute(
-            "SELECT id,title,description,image,link FROM offers WHERE active=1 ORDER BY id DESC"
+            "SELECT id,title,description,image,link,expires_at FROM offers WHERE active=1 AND (expires_at IS NULL OR expires_at='' OR date(expires_at)>=date('now')) ORDER BY id DESC"
         ).fetchall()]
 
 @app.get("/api/admin/referrals")
