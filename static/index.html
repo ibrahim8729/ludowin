@@ -67,6 +67,13 @@
 @media(max-width:370px){.home-shortcuts{gap:7px}.home-shortcut{padding-left:2px;padding-right:2px}.home-shortcut .hs-icon{width:38px;height:38px}}
 
 
+
+/* Premium trust headline and home offer panel */
+.home-trust-title{font-size:clamp(18px,5vw,22px);font-weight:950;line-height:1.4;margin:9px 0 8px;background:linear-gradient(100deg,#fff7c2 0%,#ffd34d 28%,#fff 52%,#e9c2ff 76%,#ffd34d 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 2px 14px #f5c54235;filter:drop-shadow(0 2px 5px #160020)}
+.home-offers-panel{margin:12px 0 15px;padding:12px;border:1px solid #d6ad42;border-radius:17px;background:linear-gradient(145deg,#351052,#1d0032 70%,#4a3000);box-shadow:0 10px 24px #0005}
+.home-offers-panel .title{margin:0 2px 8px}
+.home-offers-panel .card{margin:8px 0;background:linear-gradient(130deg,#3a1458,#210039);border-color:#9d7131}
+.home-offers-panel .offer-empty{padding:13px;border:1px dashed #a27a39;border-radius:12px;color:#e8d9f5;font-size:12px;text-align:center}
 /* Matching LUDOWIN premium login / signup screen */
 .authbox{max-width:440px;margin:22px auto 35px;padding:0 4px}.auth-brand{text-align:center;padding:12px 8px 5px}.auth-crown{width:76px;height:76px;margin:0 auto 10px;border-radius:25px;display:grid;place-items:center;font-size:43px;color:#3a0758;background:linear-gradient(145deg,#fff2a5,#e2a900);border:2px solid #fff0a6;box-shadow:0 9px 28px #0005}.auth-brand .brandbig{font-size:29px;letter-spacing:4px;text-shadow:0 3px 14px #0008}.auth-tagline{font-size:10px;letter-spacing:3px;color:#ffe17a;font-weight:900;margin-top:3px}.auth-brand p{font-size:12px;color:#ddc9ee;margin:9px 0 13px}.auth-feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.auth-feature-row>div{background:#2b0844;border:1px solid #70418b;border-radius:13px;padding:9px 4px;text-align:center}.auth-feature-row b{display:block;font-size:19px}.auth-feature-row span{display:block;font-size:9px;letter-spacing:.6px;color:#e8d9f5;margin-top:3px;font-weight:800}.auth-card{background:linear-gradient(150deg,#351052,#1d0032 78%);border:1px solid #9d7131;border-radius:22px;padding:18px 16px;box-shadow:0 14px 32px #0005}.auth-heading{text-align:center;margin:1px 0 15px}.auth-heading>span{font-size:10px;color:#ffe17a;letter-spacing:2px;font-weight:900}.auth-heading h2{font-size:20px;margin:6px 0;color:#fff}.auth-heading p{font-size:11px;color:#d4c4e8;margin:0;line-height:1.5}.auth-tabs{background:#1a002b;border:1px solid #684184;border-radius:13px;padding:4px;gap:5px}.auth-tabs button{border:0;border-radius:9px;font-weight:900;letter-spacing:.8px}.auth-tabs button.active{background:linear-gradient(135deg,#ffe98b,#e8ad00);color:#2b0641;box-shadow:0 3px 10px #0004}.auth-card .field{margin:13px 0}.auth-card .field label{font-size:12px;color:#f1e5ff}.auth-card input{padding:14px 13px;border-radius:12px;background:#160024;border-color:#684184}.auth-card input::placeholder{color:#a993bd}.auth-submit{min-height:48px;margin-top:9px;font-size:14px;letter-spacing:.5px}.auth-submit span{float:right;font-size:19px;line-height:16px}.auth-message{text-align:center;min-height:18px;font-size:12px;margin:10px 0 2px}.auth-foot{text-align:center;border-top:1px solid #ffffff18;margin-top:13px;padding-top:12px;font-size:10px;color:#c9b5dc}@media(max-width:370px){.authbox{margin-top:12px}.auth-card{padding:15px 12px}.auth-brand .brandbig{font-size:26px}}
 </style></head><body><div id="uiDialog" style="display:none;position:fixed;inset:0;background:#080010cc;z-index:1000;align-items:center;justify-content:center;padding:18px"><div style="width:min(420px,100%);background:linear-gradient(145deg,#3b075f,#19002b);border:1px solid #d6ad42;border-radius:18px;padding:20px;box-shadow:0 18px 55px #000b"><h2 id="uiDialogTitle" style="margin-top:0;color:#ffd700">LUDOWIN</h2><p id="uiDialogMessage" style="white-space:pre-wrap"></p><div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn secondary" id="uiDialogCancel">বাতিল</button><button class="btn" id="uiDialogOk">ঠিক আছে</button></div></div></div><div id="uiToast" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1100;background:#32104c;border:1px solid #d6ad42;border-radius:12px;padding:12px 18px;max-width:90vw;box-shadow:0 8px 25px #0008"></div><div class="wrap"><header><div class="brand"><div class="crown">♛</div><div><b>LUDOWIN</b><small>PLAY • WIN • EARN</small></div></div><span class="pill" id="headerUser">GUEST</span>
@@ -87,7 +94,7 @@
 <div class="home-promo" style="display:block;text-align:center;padding:19px 16px;background:linear-gradient(125deg,#6a0dad,#2b0647 62%,#765000);border:1px solid #e2bd55;box-shadow:0 10px 25px #0005">
  <div style="font-size:29px;margin-bottom:5px">👑 🎲 🏆</div>
  <div style="font-size:10px;letter-spacing:2px;font-weight:900;color:#ffe17a">WELCOME TO LUDOWIN</div>
- <div style="font-size:20px;font-weight:900;line-height:1.35;margin:7px 0;color:#fff">বাংলাদেশের বিশ্বস্ত Ludo Tournament Game</div>
+ <div class="home-trust-title">বাংলাদেশের বিশ্বস্ত Ludo Tournament Game</div>
  <div style="font-size:11px;color:#f0e3ff">Fair Play • Live Match • Tournament</div>
 </div>
 <div class="home-balance">
@@ -99,9 +106,10 @@
 <div class="home-shortcuts">
  <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🎲</span><b>Play Game</b></button>
  <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🏆</span><b>Tournament</b></button>
- <button class="home-shortcut" onclick="go('tournament');loadCustomerOffers()"><span class="hs-icon">🎁</span><b>Offers</b></button>
+ <button class="home-shortcut" onclick="toggleHomeOffers()"><span class="hs-icon">🎁</span><b>Offers</b></button>
  <button class="home-shortcut" onclick="uiAlert('Refer & Earn সুবিধা শিগগিরই চালু হবে।')"><span class="hs-icon">👥</span><b>Refer & Earn</b></button>
 </div>
+<div id="homeOffersPanel" class="home-offers-panel hide"><div class="title"><h2>🎁 বিশেষ অফার</h2><span>ADMIN OFFERS</span></div><div id="homeCustomerOffers"><div class="offer-empty">অফার লোড হচ্ছে...</div></div></div>
 <div class="home-promo"><div class="home-promo-icon">🏆</div><div style="flex:1"><b>Ready for your next match?</b><p>প্রতিপক্ষ খুঁজে Ludo ম্যাচ শুরু করুন।</p></div><button class="btn" onclick="go('tournament')">PLAY</button></div>
 <div class="home-section-title"><b>Recent Activity</b><span onclick="go('history')" style="cursor:pointer">VIEW ALL →</span></div>
 <div class="home-recent"><div class="home-recent-row"><div class="home-recent-icon">📜</div><div><b>Game & Wallet History</b><small>আপনার সাম্প্রতিক অনুরোধ ও ম্যাচের তথ্য</small></div><button class="btn secondary" style="padding:8px 10px" onclick="go('history')">Open</button></div></div>
@@ -196,11 +204,27 @@ function changeLanguage(lang){lwLanguage=lang;localStorage.setItem('lwLanguage',
 function gameSafe(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function customerOfferMarkup(offers){
+ if(!offers.length)return '<div class="offer-empty">🎁 বর্তমানে কোনো Active Offer নেই। নতুন অফার Admin Panel থেকে চালু হলে এখানে দেখা যাবে।</div>';
+ return offers.map(o=>'<div class="card">'+(o.image?'<img src="'+gameSafe(o.image)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:9px">':'')+'<b style="color:#ffe17a;font-size:15px">'+gameSafe(o.title)+'</b><p class="muted">'+gameSafe(o.description)+'</p>'+(o.link?'<a href="'+gameSafe(o.link)+'" target="_blank" rel="noopener" style="color:#ffd700;font-weight:800">বিস্তারিত দেখুন ↗</a>':'')+'</div>').join('');
+}
 async function loadCustomerOffers(){
- const box=$('customerOffers');if(!box)return;
- try{const r=await fetch(API_BASE+'/offers');if(!r.ok)throw Error('Offers unavailable');const offers=await r.json();
- box.innerHTML=offers.length?'<div class="title"><h2>🎁 বিশেষ অফার</h2><span>OFFERS</span></div>'+offers.map(o=>'<div class="card">'+(o.image?'<img src="'+gameSafe(o.image)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px">':'')+'<b>'+gameSafe(o.title)+'</b><p class="muted">'+gameSafe(o.description)+'</p>'+(o.link?'<a href="'+gameSafe(o.link)+'" target="_blank" rel="noopener" style="color:#ffd700">বিস্তারিত দেখুন ↗</a>':'')+'</div>').join(''):'<div class="card"><b>🎁 কোনো অফার নেই</b><p class="muted">নতুন অফার এলে এখানে দেখাবে।</p></div>';
- }catch(e){box.innerHTML='<div class="card">Offer লোড করা যায়নি।</div>';}
+ const box=$('customerOffers'),homeBox=$('homeCustomerOffers');
+ try{
+  const r=await fetch(API_BASE+'/offers');if(!r.ok)throw Error('Offers unavailable');
+  const offers=await r.json(),markup=customerOfferMarkup(offers);
+  if(box)box.innerHTML='<div class="title"><h2>🎁 বিশেষ অফার</h2><span>OFFERS</span></div>'+markup;
+  if(homeBox)homeBox.innerHTML=markup;
+ }catch(e){
+  if(box)box.innerHTML='<div class="card">Offer লোড করা যায়নি। আবার চেষ্টা করুন।</div>';
+  if(homeBox)homeBox.innerHTML='<div class="offer-empty">Offer লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
+ }
+}
+async function toggleHomeOffers(){
+ const panel=$('homeOffersPanel');if(!panel)return;
+ const opening=panel.classList.contains('hide');
+ panel.classList.toggle('hide',!opening);
+ if(opening)await loadCustomerOffers();
 }
 async function leaveLiveMatch(){
  if(!liveMatchId)return;
