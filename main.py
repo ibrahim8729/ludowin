@@ -500,7 +500,7 @@ def active_match(authorization: str = Header(default="")):
         cutoff = (now - timedelta(minutes=10)).isoformat()
         c.execute("""
             UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
-            WHERE status='waiting' AND updated<?
+            WHERE status='waiting' AND COALESCE(updated,created)<?
         """, (now.isoformat(), cutoff))
         m = c.execute("""
             SELECT id,status FROM matches
