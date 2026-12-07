@@ -29,6 +29,24 @@ def init():
         CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, user_id INTEGER, kind TEXT, amount INTEGER, method TEXT, wallet TEXT, trx TEXT UNIQUE, status TEXT DEFAULT 'pending', reason TEXT DEFAULT '', created TEXT, updated TEXT);
         CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, body TEXT, created TEXT, seen INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, user_id INTEGER, amount INTEGER, kind TEXT, ref TEXT UNIQUE, created TEXT);
+        CREATE TABLE IF NOT EXISTS offers(
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            image TEXT DEFAULT '',
+            link TEXT DEFAULT '',
+            active INTEGER DEFAULT 1,
+            created TEXT
+        );
+        CREATE TABLE IF NOT EXISTS referrals(
+            id INTEGER PRIMARY KEY,
+            referrer_id INTEGER,
+            referred_user_id INTEGER UNIQUE,
+            bonus INTEGER DEFAULT 0,
+            status TEXT DEFAULT 'pending',
+            created TEXT,
+            paid_at TEXT
+        );
         """)
         cols = [r["name"] for r in c.execute("PRAGMA table_info(users)").fetchall()]
         if "status" not in cols:
