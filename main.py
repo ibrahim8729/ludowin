@@ -13,6 +13,9 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 if not ADMIN_PASSWORD:
     raise RuntimeError("ADMIN_PASSWORD environment variable is required")
 
+# Explicitly disable all real-money endpoints on isolated test deployments.
+PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "1").strip().lower() not in {"0", "false", "no", "off"}
+
 app = FastAPI(title="LUDOWIN MVP")
 app.add_middleware(
     CORSMiddleware,
@@ -199,6 +202,8 @@ def me(authorization: str = Header(default="")):
     return {"id":u["id"],"username":u["username"],"phone":u["phone"],"balance":u["balance"]}
 @app.post("/api/deposit")
 def deposit(x: MoneyRequest, authorization: str = Header(default="")):
+    if not PAYMENTS_ENABLED:
+        raise HTTPException(403, "Test mode: real-money deposits are disabled")
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 50: raise HTTPException(400,"Minimum deposit is ৳50")
     method = x.method.strip().lower()
@@ -221,6 +226,8 @@ def deposit(x: MoneyRequest, authorization: str = Header(default="")):
     return {"message":"Deposit request submitted"}
 @app.post("/api/withdraw")
 def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
+    if not PAYMENTS_ENABLED:
+        raise HTTPException(403, "Test mode: real-money withdrawals are disabled")
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 200: raise HTTPException(400,"Minimum withdrawal is ৳200")
     method = x.method.strip().lower()
