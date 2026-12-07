@@ -492,6 +492,19 @@ def public_games():
         ).fetchall()]
 
 
+@app.get("/api/matches/active")
+def active_match(authorization: str = Header(default="")):
+    u = get_user(authorization.replace("Bearer ", ""))
+    with db() as c:
+        m = c.execute("""
+            SELECT id,status FROM matches
+            WHERE (player1_id=? OR player2_id=?)
+              AND status IN ('waiting','matched','playing')
+            ORDER BY id DESC LIMIT 1
+        """, (u["id"], u["id"])).fetchone()
+    return {"match_id": m["id"], "status": m["status"]} if m else {"match_id": None}
+
+
 @app.post("/api/matches/join")
 def join_match(x: MatchJoin, authorization: str = Header(default="")):
     u = get_user(authorization.replace("Bearer ", ""))
