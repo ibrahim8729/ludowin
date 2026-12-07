@@ -1,0 +1,12 @@
+.env
+*.db
+*.db-*
+*.backup*
+*.before_*
+*.safe
+__pycache__/
+*.pyc
+customer_test.js
+admin_check.js
+app_check.js
+*.profile_backup
