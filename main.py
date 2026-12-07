@@ -1,4 +1,4 @@
-import os, sqlite3, hashlib, secrets, json
+import os, sqlite3, hashlib, secrets, json, hmac
 from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
@@ -20,7 +20,25 @@ def db():
     c.row_factory = sqlite3.Row
     return c
 
-def pw_hash(p): return hashlib.sha256(p.encode()).hexdigest()
+def pw_hash(p):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", p.encode(), salt, 310000)
+    return "pbkdf2_sha256$310000$" + salt.hex() + "$" + digest.hex()
+
+def pw_verify(p, stored):
+    if stored.startswith("pbkdf2_sha256$"):
+        try:
+            _, rounds, salt_hex, digest_hex = stored.split("$", 3)
+            digest = hashlib.pbkdf2_hmac("sha256", p.encode(), bytes.fromhex(salt_hex), int(rounds))
+            return hmac.compare_digest(digest.hex(), digest_hex)
+        except (ValueError, TypeError):
+            return False
+    # Upgrade legacy unsalted SHA-256 hashes after a successful login.
+    legacy = hashlib.sha256(p.encode()).hexdigest()
+    return hmac.compare_digest(legacy, stored)
+
+def admin_key_hash(p):
+    return hashlib.sha256(p.encode()).hexdigest()
 def init():
     with db() as c:
         c.executescript("""
@@ -29,6 +47,15 @@ def init():
         CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, user_id INTEGER, kind TEXT, amount INTEGER, method TEXT, wallet TEXT, trx TEXT UNIQUE, status TEXT DEFAULT 'pending', reason TEXT DEFAULT '', created TEXT, updated TEXT);
         CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, body TEXT, created TEXT, seen INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, user_id INTEGER, amount INTEGER, kind TEXT, ref TEXT UNIQUE, created TEXT);
+        CREATE TABLE IF NOT EXISTS offers(
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            image TEXT DEFAULT '',
+            link TEXT DEFAULT '',
+            active INTEGER DEFAULT 1,
+            created TEXT
+        );
         """)
         cols = [r["name"] for r in c.execute("PRAGMA table_info(users)").fetchall()]
         if "status" not in cols:
@@ -100,7 +127,7 @@ def get_user(token):
     return u
 
 def admin_auth(x_admin_key):
-    if not x_admin_key or x_admin_key != pw_hash(ADMIN_PASSWORD):
+    if not x_admin_key or not hmac.compare_digest(x_admin_key, admin_key_hash(ADMIN_PASSWORD)):
         raise HTTPException(401,"Admin login required")
 
 class Signup(BaseModel):
@@ -139,8 +166,11 @@ def signup(x: Signup):
 @app.post("/api/login")
 def login(x: Login):
     with db() as c:
-        u=c.execute("SELECT * FROM users WHERE phone=? AND password=?",(x.phone,pw_hash(x.password))).fetchone()
-        if not u: raise HTTPException(401,"Wrong phone or password")
+        u=c.execute("SELECT * FROM users WHERE phone=?",(x.phone,)).fetchone()
+        if not u or not pw_verify(x.password, u["password"]):
+            raise HTTPException(401,"Wrong phone or password")
+        if not u["password"].startswith("pbkdf2_sha256$"):
+            c.execute("UPDATE users SET password=? WHERE id=?",(pw_hash(x.password),u["id"]))
         if u["status"] == "blocked": raise HTTPException(403,"Account blocked. Contact support.")
         token=secrets.token_urlsafe(32)
         c.execute("UPDATE users SET token=? WHERE id=?",(token,u["id"]))
@@ -193,7 +223,7 @@ def history(authorization: str = Header(default="")):
 @app.post("/api/admin/login")
 def admin_login(x: Login):
     if x.phone != ADMIN_USER or x.password != ADMIN_PASSWORD: raise HTTPException(401,"Invalid admin credentials")
-    return {"admin_key":pw_hash(ADMIN_PASSWORD)}
+    return {"admin_key":admin_key_hash(ADMIN_PASSWORD)}
 
 @app.get("/api/admin/requests")
 def admin_requests(x_admin_key: str = Header(default="")):
