@@ -1,4 +1,4 @@
-import os, sqlite3, hashlib, secrets, json
+import os, sqlite3, hashlib, secrets, json, re
 from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
@@ -154,7 +154,7 @@ class MoneyRequest(BaseModel):
     amount: int = Field(gt=0, le=1000000)
     method: str
     wallet: str = Field(min_length=8, max_length=16)
-    trx: str = Field(min_length=5, max_length=80)
+    trx: str = Field(min_length=8, max_length=80)
 
 @app.get("/", response_class=HTMLResponse)
 def home(): return FileResponse("static/index.html")
@@ -193,11 +193,21 @@ def me(authorization: str = Header(default="")):
 def deposit(x: MoneyRequest, authorization: str = Header(default="")):
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 50: raise HTTPException(400,"Minimum deposit is ৳50")
-    if x.method.lower() not in ("bkash","nagad"): raise HTTPException(400,"Choose bKash or Nagad")
+    method = x.method.strip().lower()
+    if method not in ("bkash", "nagad"):
+        raise HTTPException(400, "Choose bKash or Nagad")
+    trx = x.trx.strip()
+    if len(trx) < 8 or not re.fullmatch(r"[A-Za-z0-9]+", trx):
+        raise HTTPException(400, "Enter the complete Transaction ID from your bKash/Nagad SMS or app history")
+    wallet_digits = re.sub(r"\D", "", x.wallet)
+    if wallet_digits.startswith("880"):
+        wallet_digits = "0" + wallet_digits[3:]
+    if not re.fullmatch(r"01[3-9]\d{8}", wallet_digits):
+        raise HTTPException(400, "Enter a valid Bangladesh mobile number")
     with db() as c:
         try:
             c.execute("INSERT INTO requests(user_id,kind,amount,method,wallet,trx,created,updated) VALUES(?,?,?,?,?,?,?,?)",
-                      (u["id"],"deposit",x.amount,x.method.lower(),x.wallet,x.trx,datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
+                      (u["id"],"deposit",x.amount,method,wallet_digits,trx,datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
         except sqlite3.IntegrityError: raise HTTPException(409,"This Transaction ID was already submitted")
         notice(c,u["id"],"Deposit pending",f"৳{x.amount} deposit request received. Admin verification is pending.")
     return {"message":"Deposit request submitted"}
@@ -205,6 +215,14 @@ def deposit(x: MoneyRequest, authorization: str = Header(default="")):
 def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 200: raise HTTPException(400,"Minimum withdrawal is ৳200")
+    method = x.method.strip().lower()
+    if method not in ("bkash", "nagad"):
+        raise HTTPException(400, "Choose bKash or Nagad")
+    wallet_digits = re.sub(r"\D", "", x.wallet)
+    if wallet_digits.startswith("880"):
+        wallet_digits = "0" + wallet_digits[3:]
+    if not re.fullmatch(r"01[3-9]\d{8}", wallet_digits):
+        raise HTTPException(400, "Enter a valid Bangladesh mobile number")
     with db() as c:
         fresh=c.execute("SELECT balance,withdrawable FROM users WHERE id=?",(u["id"],)).fetchone()
         if fresh["withdrawable"] < x.amount:
@@ -214,7 +232,7 @@ def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
         c.execute("INSERT INTO ledger(user_id,amount,kind,ref,created) VALUES(?,?,?,?,?)",
                   (u["id"],-x.amount,"withdraw_reserve","WRES-"+secrets.token_hex(10),datetime.utcnow().isoformat()))
         c.execute("INSERT INTO requests(user_id,kind,amount,method,wallet,trx,created,updated) VALUES(?,?,?,?,?,?,?,?)",
-                  (u["id"],"withdraw",x.amount,x.method.lower(),x.wallet,"W-"+secrets.token_hex(12),datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
+                  (u["id"],"withdraw",x.amount,method,wallet_digits,"W-"+secrets.token_hex(12),datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
         notice(c,u["id"],"Withdrawal pending",f"৳{x.amount} withdrawal request received. Admin will review it.")
     return {"message":"Withdrawal request submitted"}
 @app.get("/api/notices")
