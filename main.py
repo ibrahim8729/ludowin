@@ -232,6 +232,7 @@ def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
     if not re.fullmatch(r"01[3-9]\d{8}", wallet_digits):
         raise HTTPException(400, "Enter a valid Bangladesh mobile number")
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         fresh=c.execute("SELECT balance,withdrawable FROM users WHERE id=?",(u["id"],)).fetchone()
         if fresh["withdrawable"] < x.amount:
             raise HTTPException(400,"Insufficient withdrawable balance")
@@ -293,6 +294,7 @@ def decide(rid: int, x: Decision, x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
     if x.action not in ("approve","reject","paid"): raise HTTPException(400,"Invalid action")
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         r=c.execute("SELECT * FROM requests WHERE id=?",(rid,)).fetchone()
         if not r: raise HTTPException(404,"Request not found")
         if r["status"] != "pending": raise HTTPException(409,"Request already processed")
@@ -314,7 +316,9 @@ def decide(rid: int, x: Decision, x_admin_key: str = Header(default="")):
                 c.execute("UPDATE users SET balance=balance+?, withdrawable=withdrawable+? WHERE id=?",(r["amount"],r["amount"],r["user_id"]))
                 c.execute("INSERT INTO ledger(user_id,amount,kind,ref,created) VALUES(?,?,?,?,?)",
                           (r["user_id"],r["amount"],"withdraw_refund","WREF-"+str(rid),now))
-        c.execute("UPDATE requests SET status=?,reason=?,updated=? WHERE id=?",(status,x.reason,now,rid))
+        updated = c.execute("UPDATE requests SET status=?,reason=?,updated=? WHERE id=? AND status='pending'",(status,x.reason,now,rid))
+        if updated.rowcount != 1:
+            raise HTTPException(409, "Request already processed")
         notice(c,r["user_id"],title,body)
     return {"message":"Request updated","status":status}
 
@@ -395,6 +399,7 @@ def admin_adjust_balance(uid: int, amount: int, reason: str = "", x_admin_key: s
         raise HTTPException(400, "Amount cannot be zero")
     now = datetime.utcnow().isoformat()
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         u = c.execute("SELECT id,balance FROM users WHERE id=?", (uid,)).fetchone()
         if not u:
             raise HTTPException(404, "User not found")
@@ -432,6 +437,7 @@ def admin_add_winning(uid: int, amount: int, reason: str = "Match winning", x_ad
         raise HTTPException(400, "Winning amount must be positive")
     now = datetime.utcnow().isoformat()
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         u = c.execute("SELECT id,balance,withdrawable FROM users WHERE id=?", (uid,)).fetchone()
         if not u:
             raise HTTPException(404, "User not found")
@@ -529,7 +535,7 @@ def join_match(x: MatchJoin, authorization: str = Header(default="")):
         cutoff = (datetime.utcnow() - timedelta(minutes=10)).isoformat()
         c.execute("""
             UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
-            WHERE status='waiting' AND updated<?
+            WHERE status='waiting' AND COALESCE(updated,created)<?
         """, (datetime.utcnow().isoformat(), cutoff))
 
         game = c.execute(
