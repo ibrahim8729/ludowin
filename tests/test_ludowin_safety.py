@@ -186,3 +186,129 @@ def test_customer_and_admin_use_custom_dialogs_and_home_shortcuts():
     assert 'onclick="go(\'wallet\');showMoney(\'deposit\')"' in customer
     assert 'onclick="go(\'wallet\');showMoney(\'withdraw\')"' in customer
     assert "leaveLiveMatch()" in customer
+
+
+def test_ludo_four_tokens_capture_turns_and_normal_winner_payout(app_client):
+    client, _ = app_client
+    headers, players, game_id, _ = setup_admin_and_players(client)
+    p1, p2 = players
+    initial = main.new_ludo_state()
+    assert len(initial["players"]["1"]) == 4
+    assert len(initial["players"]["2"]) == 4
+
+    a = client.post("/api/matches/join", headers={"Authorization": f"Bearer {p1}"},
+                    json={"game_id": game_id}).json()
+    b = client.post("/api/matches/join", headers={"Authorization": f"Bearer {p2}"},
+                    json={"game_id": game_id}).json()
+    match_id = a["match_id"]
+    assert b["match_id"] == match_id
+
+    wrong_turn = client.post(f"/api/matches/{match_id}/roll",
+                             headers={"Authorization": f"Bearer {p2}"})
+    assert wrong_turn.status_code == 403
+
+    # Test a capture on a non-safe square: both tokens map to global square 5.
+    state = {"players": {"1": [4, -1, -1, -1], "2": [31, -1, -1, -1]},
+             "winner": None, "consecutive_sixes": 0}
+    with main.db() as conn:
+        conn.execute("UPDATE matches SET status='playing',state_json=?,dice_value=1,turn_user_id=? WHERE id=?",
+                     (main.json.dumps(state), main.db_user_id if hasattr(main, "db_user_id") else
+                      conn.execute("SELECT player1_id FROM matches WHERE id=?", (match_id,)).fetchone()[0], match_id))
+    moved = client.post(f"/api/matches/{match_id}/move?token_index=0",
+                        headers={"Authorization": f"Bearer {p1}"})
+    assert moved.status_code == 200 and moved.json()["captured"] is True
+    assert moved.json()["state"]["players"]["2"][0] == -1
+    assert moved.json()["turn_user_id"] is not None
+
+    # Complete the final token move and verify one server-side prize settlement.
+    final_state = {"players": {"1": [55, 56, 56, 56], "2": [-1, -1, -1, -1]},
+                   "winner": None, "consecutive_sixes": 0}
+    with main.db() as conn:
+        player1_id = conn.execute("SELECT player1_id FROM matches WHERE id=?", (match_id,)).fetchone()[0]
+        conn.execute("UPDATE matches SET status='playing',state_json=?,dice_value=1,turn_user_id=? WHERE id=?",
+                     (main.json.dumps(final_state), player1_id, match_id))
+    won = client.post(f"/api/matches/{match_id}/move?token_index=0",
+                      headers={"Authorization": f"Bearer {p1}"})
+    assert won.status_code == 200 and won.json()["status"] == "completed"
+    assert balance(client, p1) == 140
+    assert balance(client, p2) == 60
+
+    report = client.get("/api/admin/matches", headers=headers)
+    assert report.status_code == 200
+    match = next(x for x in report.json()["matches"] if x["id"] == match_id)
+    assert match["winner_name"] == "Player One"
+    assert match["loser_name"] == "Player Two"
+    assert report.json()["totals"]["platform_fees"] == 20
+
+
+def test_withdraw_reserve_reject_refund_and_paid_are_consistent(app_client):
+    client, _ = app_client
+    headers, players, _, _ = setup_admin_and_players(client)
+    token = players[0]
+    uid = client.get("/api/me", headers={"Authorization": f"Bearer {token}"}).json()["id"]
+    added = client.post(f"/api/admin/users/{uid}/winning?amount=250&reason=test",
+                        headers=headers)
+    assert added.status_code == 200
+    assert balance(client, token) == 360
+
+    req = client.post("/api/withdraw", headers={"Authorization": f"Bearer {token}"}, json={
+        "amount": 200, "method": "bkash", "wallet": "01733333333", "trx": "WITHDRAWTEST123"
+    })
+    assert req.status_code == 200
+    assert balance(client, token) == 160
+    requests = client.get("/api/admin/requests", headers=headers).json()
+    rid = next(x["id"] for x in requests if x["kind"] == "withdraw" and x["status"] == "pending")
+    rejected = client.post(f"/api/admin/requests/{rid}", headers=headers,
+                           json={"action": "reject", "reason": "test refund"})
+    assert rejected.status_code == 200
+    assert balance(client, token) == 360
+    replay = client.post(f"/api/admin/requests/{rid}", headers=headers,
+                         json={"action": "reject", "reason": "duplicate"})
+    assert replay.status_code == 409
+    assert balance(client, token) == 360
+
+    req2 = client.post("/api/withdraw", headers={"Authorization": f"Bearer {token}"}, json={
+        "amount": 200, "method": "nagad", "wallet": "01733333333", "trx": "WITHDRAWTEST456"
+    })
+    assert req2.status_code == 200
+    requests = client.get("/api/admin/requests", headers=headers).json()
+    rid2 = next(x["id"] for x in requests if x["kind"] == "withdraw" and x["status"] == "pending")
+    paid = client.post(f"/api/admin/requests/{rid2}", headers=headers,
+                       json={"action": "paid"})
+    assert paid.status_code == 200
+    assert balance(client, token) == 160
+
+
+def test_offer_edit_status_and_expiry_sync(app_client):
+    client, _ = app_client
+    headers, _, _, _ = setup_admin_and_players(client)
+    offer = client.post("/api/admin/offers", headers=headers, json={
+        "title": "Live test offer", "description": "Visible", "expires_at": ""
+    })
+    oid = offer.json()["id"]
+    assert any(x["id"] == oid for x in client.get("/api/offers").json())
+
+    edited = client.put(f"/api/admin/offers/{oid}", headers=headers, json={
+        "title": "Edited offer", "description": "Updated", "expires_at": "2000-01-01"
+    })
+    assert edited.status_code == 200
+    assert not any(x["id"] == oid for x in client.get("/api/offers").json())
+
+    off = client.post(f"/api/admin/offers/{oid}/status?active=0", headers=headers)
+    assert off.status_code == 200
+    on = client.post(f"/api/admin/offers/{oid}/status?active=1", headers=headers)
+    assert on.status_code == 200
+    assert not any(x["id"] == oid for x in client.get("/api/offers").json())
+
+
+def test_expired_admin_session_is_rejected(app_client):
+    client, _ = app_client
+    login = client.post("/api/admin/login", json={
+        "phone": "admin", "password": "test-only-admin-password"
+    }).json()
+    key = login["admin_key"]
+    old = (datetime.utcnow() - timedelta(minutes=1)).isoformat()
+    with main.db() as conn:
+        conn.execute("UPDATE admin_sessions SET expires_at=? WHERE token=?", (old, key))
+    response = client.get("/api/admin/summary", headers={"x-admin-key": key})
+    assert response.status_code == 401
