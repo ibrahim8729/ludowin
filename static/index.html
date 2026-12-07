@@ -36,7 +36,37 @@
 .game-info b{display:block;font-size:17px;color:#fff;margin-top:4px}
 .game-prize{color:#ffe17a!important}
 .game-join{width:100%;margin-top:13px}
-\n</style></head><body><div id="uiDialog" style="display:none;position:fixed;inset:0;background:#080010cc;z-index:1000;align-items:center;justify-content:center;padding:18px"><div style="width:min(420px,100%);background:linear-gradient(145deg,#3b075f,#19002b);border:1px solid #d6ad42;border-radius:18px;padding:20px;box-shadow:0 18px 55px #000b"><h2 id="uiDialogTitle" style="margin-top:0;color:#ffd700">LUDOWIN</h2><p id="uiDialogMessage" style="white-space:pre-wrap"></p><div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn secondary" id="uiDialogCancel">বাতিল</button><button class="btn" id="uiDialogOk">ঠিক আছে</button></div></div></div><div id="uiToast" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1100;background:#32104c;border:1px solid #d6ad42;border-radius:12px;padding:12px 18px;max-width:90vw;box-shadow:0 8px 25px #0008"></div><div class="wrap"><header><div class="brand"><div class="crown">♛</div><div><b>LUDOWIN</b><small>PLAY • WIN • EARN</small></div></div><span class="pill" id="headerUser">GUEST</span>
+\n
+/* Royal purple/gold home screen */
+.home-top{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 13px}
+.home-greet small{display:block;color:#d9c7ee;font-size:11px;letter-spacing:.8px}
+.home-greet b{display:block;font-size:19px;color:#fff;margin-top:3px}
+.home-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe98b,#c68b00);display:grid;place-items:center;color:#32104c;font-size:23px;border:1px solid #fff0a6}
+.home-balance{background:linear-gradient(130deg,#6b22a0,#35105d 70%,#704700);border:1px solid #d8b34e;border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 10px 24px #0004}
+.home-balance-head{display:flex;justify-content:space-between;align-items:center;color:#f5e8ff;font-size:11px}
+.home-balance-amount{font-size:30px;font-weight:900;color:#ffe17a;margin:8px 0 12px}
+.home-balance-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-balance-actions button{padding:10px 8px;border-radius:11px;font-size:13px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.home-shortcut{min-width:0;border:1px solid #70418b;background:linear-gradient(145deg,#351052,#210039);border-radius:15px;padding:12px 4px 10px;color:#fff;text-align:center;min-height:94px}
+.home-shortcut .hs-icon{width:43px;height:43px;margin:0 auto 7px;border-radius:14px;display:grid;place-items:center;background:#512078;color:#ffe17a;font-size:23px}
+.home-shortcut b{display:block;font-size:10px;line-height:1.3}
+.home-shortcut:active{transform:scale(.97)}
+.home-section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}
+.home-section-title b{font-size:16px}
+.home-section-title span{font-size:10px;color:#ffdf78}
+.home-promo{border:1px solid #9d7131;border-radius:17px;background:linear-gradient(110deg,#3d155b,#241039);padding:14px;display:flex;align-items:center;gap:12px;margin:10px 0}
+.home-promo-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:#6a4200;display:grid;place-items:center;font-size:25px}
+.home-promo p{font-size:11px;color:#d8c8e8;margin:4px 0 0}
+.home-recent{border:1px solid #70418b;background:#260040;border-radius:16px;padding:13px;margin-bottom:12px}
+.home-recent-row{display:flex;align-items:center;gap:10px}
+.home-recent-icon{width:39px;height:39px;border-radius:12px;background:#4b236b;display:grid;place-items:center;font-size:21px}
+.home-recent-row>div:nth-child(2){flex:1}
+.home-recent-row b{font-size:12px;display:block}
+.home-recent-row small{font-size:10px}
+@media(max-width:370px){.home-shortcuts{gap:7px}.home-shortcut{padding-left:2px;padding-right:2px}.home-shortcut .hs-icon{width:38px;height:38px}}
+
+</style></head><body><div id="uiDialog" style="display:none;position:fixed;inset:0;background:#080010cc;z-index:1000;align-items:center;justify-content:center;padding:18px"><div style="width:min(420px,100%);background:linear-gradient(145deg,#3b075f,#19002b);border:1px solid #d6ad42;border-radius:18px;padding:20px;box-shadow:0 18px 55px #000b"><h2 id="uiDialogTitle" style="margin-top:0;color:#ffd700">LUDOWIN</h2><p id="uiDialogMessage" style="white-space:pre-wrap"></p><div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn secondary" id="uiDialogCancel">বাতিল</button><button class="btn" id="uiDialogOk">ঠিক আছে</button></div></div></div><div id="uiToast" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1100;background:#32104c;border:1px solid #d6ad42;border-radius:12px;padding:12px 18px;max-width:90vw;box-shadow:0 8px 25px #0008"></div><div class="wrap"><header><div class="brand"><div class="crown">♛</div><div><b>LUDOWIN</b><small>PLAY • WIN • EARN</small></div></div><span class="pill" id="headerUser">GUEST</span>
 <button id="bellButton" onclick="toggleNotifications()" style="position:relative;background:transparent;border:1px solid #8c6cab;border-radius:50%;width:42px;height:42px;color:#ffd700;font-size:21px">🔔<i id="noticeDot" class="hide" style="position:absolute;right:2px;top:2px;width:10px;height:10px;background:#ff3030;border-radius:50%;border:1px solid white"></i></button>
 <div id="notificationPopup" class="hide" style="position:absolute;right:12px;top:65px;width:min(340px,90vw);max-height:65vh;overflow:auto;background:#250044;border:1px solid #d4a72c;border-radius:15px;padding:14px;box-shadow:0 8px 25px #000b;z-index:20">
 <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd700">🔔 Notifications</b><button onclick="toggleNotifications()" style="background:#492064;color:white;border:0;border-radius:8px;padding:5px 10px">বন্ধ করুন ✕</button></div>
@@ -48,7 +78,24 @@
 <h3 style="color:#ffe49a;margin:5px 0">স্বাগতম বোনাস!</h3>
 <p style="color:#fff;margin:8px 0 0;font-size:13px">LUDOWIN পরিবারের নতুন সদস্যদের জন্য বিশেষ উপহার</p>
 </div><div class="card"><div class="tabs"><button id="loginTab" class="active" onclick="showAuth('login')">Login</button><button id="signupTab" onclick="showAuth('signup')">Sign Up</button></div><div id="loginForm"><div class="field"><label>মোবাইল নম্বর</label><input id="loginPhone" name="customer-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></div><div class="field"><label>পাসওয়ার্ড</label><input id="loginPass" name="customer-password" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div><button class="btn full" onclick="login()">LOGIN</button></div><div id="signupForm" class="hide"><div class="field"><label>আপনার নাম</label><input id="signupName" placeholder="নাম লিখুন"></div><div class="field"><label>মোবাইল নম্বর</label><input id="signupPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="signupPass" type="password" placeholder="পাসওয়ার্ড"></div><button class="btn full" onclick="signup()">CREATE ACCOUNT</button></div><p id="authMsg" class="muted"></p></div></section>
-<div id="appView" class="hide"><section id="home" class="page active"><div class="hero"><div class="eyebrow">WELCOME TO LUDOWIN</div><h1>খেলুন, জিতুন, আনন্দ করুন!</h1><p>আপনার Ludo journey শুরু হোক আজই।</p><button class="btn" onclick="go('tournament')">টুর্নামেন্ট দেখুন →</button></div><div class="grid2"><div class="card"><small>WALLET BALANCE</small><h2 id="homeBalance">৳0</h2></div><div class="card"><small>ACCOUNT</small><h2 style="font-size:16px">ACTIVE</h2></div></div><div class="grid2"><button class="btn" onclick="go('wallet');showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="go('wallet');showMoney('withdraw')">↗ Withdraw</button></div><div class="card"><b>🏆 টুর্নামেন্ট</b><p class="muted">চলমান ম্যাচ দেখতে Tournament খুলুন।</p><button class="btn full" onclick="go('tournament')">গেম দেখুন</button></div></section>
+<div id="appView" class="hide"><section id="home" class="page active">
+<div class="home-top"><div class="home-greet"><small>WELCOME BACK TO</small><b>LUDOWIN 👑</b></div><div class="home-avatar">♛</div></div>
+<div class="home-balance">
+ <div class="home-balance-head"><span>💎 WALLET BALANCE</span><span>● ACTIVE</span></div>
+ <div class="home-balance-amount" id="homeBalance">৳0</div>
+ <div class="home-balance-actions"><button class="btn" onclick="go('wallet');showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="go('wallet');showMoney('withdraw')">↗ Withdraw</button></div>
+</div>
+<div class="home-section-title"><b>Quick Actions</b><span>PLAY YOUR WAY</span></div>
+<div class="home-shortcuts">
+ <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🎲</span><b>Play Game</b></button>
+ <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🏆</span><b>Tournament</b></button>
+ <button class="home-shortcut" onclick="go('tournament');loadCustomerOffers()"><span class="hs-icon">🎁</span><b>Offers</b></button>
+ <button class="home-shortcut" onclick="uiAlert('Refer & Earn সুবিধা শিগগিরই চালু হবে।')"><span class="hs-icon">👥</span><b>Refer & Earn</b></button>
+</div>
+<div class="home-promo"><div class="home-promo-icon">🏆</div><div style="flex:1"><b>Ready for your next match?</b><p>প্রতিপক্ষ খুঁজে Ludo ম্যাচ শুরু করুন।</p></div><button class="btn" onclick="go('tournament')">PLAY</button></div>
+<div class="home-section-title"><b>Recent Activity</b><span onclick="go('history')" style="cursor:pointer">VIEW ALL →</span></div>
+<div class="home-recent"><div class="home-recent-row"><div class="home-recent-icon">📜</div><div><b>Game & Wallet History</b><small>আপনার সাম্প্রতিক অনুরোধ ও ম্যাচের তথ্য</small></div><button class="btn secondary" style="padding:8px 10px" onclick="go('history')">Open</button></div></div>
+</section>
 <section id="tournament" class="page">
 <div class="title"><h2>🏆 Tournament</h2><span id="gameCount">ACTIVE GAMES</span></div>
 <div id="customerOffers"><div class="card">Offers লোড হচ্ছে...</div></div><div id="customerGameList"><div class="card">গেম লোড হচ্ছে...</div></div>
