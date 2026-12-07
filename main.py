@@ -703,6 +703,89 @@ def get_match(match_id: int, authorization: str = Header(default="")):
         return dict(m)
 
 
+@app.post("/api/matches/{match_id}/leave")
+def leave_match(match_id: int, authorization: str = Header(default="")):
+    u = get_user(authorization.replace("Bearer ", ""))
+    now = datetime.utcnow().isoformat()
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        m = c.execute("SELECT * FROM matches WHERE id=?", (match_id,)).fetchone()
+        if not m:
+            raise HTTPException(404, "Match not found")
+        if u["id"] not in (m["player1_id"], m["player2_id"]):
+            raise HTTPException(403, "Not your match")
+        if m["status"] in ("completed", "cancelled"):
+            return {"status": m["status"], "message": "Match already finished"}
+        players = [pid for pid in (m["player1_id"], m["player2_id"]) if pid]
+        state = json.loads(m["state_json"] or "{}")
+        positions = (state.get("players") or {})
+        has_moved = any(
+            isinstance(positions.get(slot), list) and any(pos >= 0 for pos in positions[slot])
+            for slot in ("1", "2")
+        )
+        if not has_moved:
+            refunded = 0
+            for uid in players:
+                charges = c.execute("""
+                    SELECT kind, COALESCE(SUM(-amount),0) AS amount
+                    FROM ledger
+                    WHERE user_id=? AND ref IN (?,?)
+                    AND kind IN ('match_entry_deposit','match_entry_winning')
+                    GROUP BY kind
+                """, (uid, f"MATCH-{match_id}-{uid}-D", f"MATCH-{match_id}-{uid}-W")).fetchall()
+                dep = win = 0
+                for row in charges:
+                    if row["kind"] == "match_entry_deposit": dep = int(row["amount"])
+                    elif row["kind"] == "match_entry_winning": win = int(row["amount"])
+                total = dep + win
+                if total:
+                    c.execute("""
+                        UPDATE users SET balance=balance+?,
+                            deposit_balance=deposit_balance+?,
+                            withdrawable=withdrawable+? WHERE id=?
+                    """, (total, dep, win, uid))
+                    c.execute("""
+                        INSERT INTO ledger(user_id,amount,kind,ref,created)
+                        VALUES(?,?,?,?,?)
+                    """, (uid, total, "match_refund", f"MATCH-{match_id}-{uid}-REFUND", now))
+                    notice(c, uid, "Match cancelled — refund",
+                           f"Match #{match_id} cancelled before the first move. ৳{total} has been refunded.")
+                    refunded += total
+            c.execute("""
+                UPDATE matches SET status='cancelled', payout_done=1,
+                    dice_value=NULL, last_action='cancelled_refund', updated=?
+                WHERE id=?
+            """, (now, match_id))
+            return {"status": "cancelled", "refunded": refunded,
+                    "message": "Match cancelled and entry fees refunded"}
+        opponent = m["player2_id"] if u["id"] == m["player1_id"] else m["player1_id"]
+        if not opponent:
+            raise HTTPException(409, "Opponent is not available")
+        if not m["payout_done"]:
+            prize = int(m["winning_price"])
+            c.execute("""
+                UPDATE users SET balance=balance+?, withdrawable=withdrawable+?
+                WHERE id=?
+            """, (prize, prize, opponent))
+            if c.execute("SELECT changes()").fetchone()[0] != 1:
+                raise HTTPException(500, "Winner payout failed")
+            c.execute("""
+                INSERT INTO ledger(user_id,amount,kind,ref,created)
+                VALUES(?,?,?,?,?)
+            """, (opponent, prize, "match_winning", f"MATCH-{match_id}-PRIZE", now))
+            c.execute("""
+                UPDATE matches SET status='completed', winner_id=?,
+                    payout_done=1, dice_value=NULL, last_action='player_exit',
+                    updated=? WHERE id=?
+            """, (opponent, now, match_id))
+            notice(c, opponent, "You won — opponent left",
+                   f"Match #{match_id}: opponent left after play began. ৳{prize} prize credited.")
+            notice(c, u["id"], "Match lost",
+                   f"Match #{match_id}: you left after the first move. The opponent won.")
+        return {"status": "completed", "winner_id": opponent,
+                "message": "You left the match; opponent awarded the win"}
+
+
 @app.get("/api/admin/offers")
 def admin_offers(x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
