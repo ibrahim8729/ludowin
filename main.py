@@ -1,7 +1,8 @@
-import os, sqlite3, hashlib, secrets, json
-from datetime import datetime
+import os, sqlite3, hashlib, secrets, json, re
+from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -12,7 +13,17 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 if not ADMIN_PASSWORD:
     raise RuntimeError("ADMIN_PASSWORD environment variable is required")
 
+# Explicitly disable all real-money endpoints on isolated test deployments.
+PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "1").strip().lower() not in {"0", "false", "no", "off"}
+
 app = FastAPI(title="LUDOWIN MVP")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["null", "https://ludowin-fixes-test-production.up.railway.app"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "x-admin-key"],
+)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def db():
@@ -29,7 +40,30 @@ def init():
         CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, user_id INTEGER, kind TEXT, amount INTEGER, method TEXT, wallet TEXT, trx TEXT UNIQUE, status TEXT DEFAULT 'pending', reason TEXT DEFAULT '', created TEXT, updated TEXT);
         CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, body TEXT, created TEXT, seen INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, user_id INTEGER, amount INTEGER, kind TEXT, ref TEXT UNIQUE, created TEXT);
-        """)
+        CREATE TABLE IF NOT EXISTS offers(
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            image TEXT DEFAULT '',
+            link TEXT DEFAULT '',
+            expires_at TEXT DEFAULT '',
+            active INTEGER DEFAULT 1,
+            created TEXT
+        );
+        CREATE TABLE IF NOT EXISTS referrals(
+            id INTEGER PRIMARY KEY,
+            referrer_id INTEGER,
+            referred_user_id INTEGER UNIQUE,
+            bonus INTEGER DEFAULT 0,
+            status TEXT DEFAULT 'pending',
+            created TEXT,
+            paid_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_sessions(token TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created TEXT NOT NULL);        """)
+        offer_cols = [r["name"] for r in c.execute("PRAGMA table_info(offers)").fetchall()]
+        if "expires_at" not in offer_cols:
+            c.execute("ALTER TABLE offers ADD COLUMN expires_at TEXT DEFAULT ''")
         cols = [r["name"] for r in c.execute("PRAGMA table_info(users)").fetchall()]
         if "status" not in cols:
             c.execute("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'active'")
@@ -83,6 +117,13 @@ def ensure_match_schema():
         for name, definition in additions.items():
             if name not in cols:
                 c.execute(f"ALTER TABLE matches ADD COLUMN {name} {definition}")
+        c.execute("""CREATE TABLE IF NOT EXISTS platform_ledger(
+            id INTEGER PRIMARY KEY,
+            match_id INTEGER NOT NULL UNIQUE,
+            amount INTEGER NOT NULL,
+            kind TEXT DEFAULT 'platform_fee',
+            created TEXT NOT NULL
+        )""")
         c.execute("CREATE INDEX IF NOT EXISTS idx_matches_waiting ON matches(status, game_id, entry_fee, winning_price)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_matches_players ON matches(player1_id, player2_id)")
 
@@ -100,8 +141,18 @@ def get_user(token):
     return u
 
 def admin_auth(x_admin_key):
-    if not x_admin_key or x_admin_key != pw_hash(ADMIN_PASSWORD):
-        raise HTTPException(401,"Admin login required")
+    if not x_admin_key:
+        raise HTTPException(401, "Admin login required")
+    with db() as c:
+        session = c.execute(
+            "SELECT expires_at FROM admin_sessions WHERE token=?",
+            (x_admin_key,)
+        ).fetchone()
+        if not session:
+            raise HTTPException(401, "Admin session expired. Please login again.")
+        if session["expires_at"] <= datetime.utcnow().isoformat():
+            c.execute("DELETE FROM admin_sessions WHERE token=?", (x_admin_key,))
+            raise HTTPException(401, "Admin session expired. Please login again.")
 
 class Signup(BaseModel):
     username: str = Field(min_length=2, max_length=30)
@@ -114,7 +165,7 @@ class MoneyRequest(BaseModel):
     amount: int = Field(gt=0, le=1000000)
     method: str
     wallet: str = Field(min_length=8, max_length=16)
-    trx: str = Field(min_length=5, max_length=80)
+    trx: str = Field(min_length=8, max_length=80)
 
 @app.get("/", response_class=HTMLResponse)
 def home(): return FileResponse("static/index.html")
@@ -151,21 +202,44 @@ def me(authorization: str = Header(default="")):
     return {"id":u["id"],"username":u["username"],"phone":u["phone"],"balance":u["balance"]}
 @app.post("/api/deposit")
 def deposit(x: MoneyRequest, authorization: str = Header(default="")):
+    if not PAYMENTS_ENABLED:
+        raise HTTPException(403, "Test mode: real-money deposits are disabled")
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 50: raise HTTPException(400,"Minimum deposit is ৳50")
-    if x.method.lower() not in ("bkash","nagad"): raise HTTPException(400,"Choose bKash or Nagad")
+    method = x.method.strip().lower()
+    if method not in ("bkash", "nagad"):
+        raise HTTPException(400, "Choose bKash or Nagad")
+    trx = x.trx.strip().upper()
+    if len(trx) < 8 or not re.fullmatch(r"[A-Za-z0-9]+", trx):
+        raise HTTPException(400, "Enter the complete Transaction ID from your bKash/Nagad SMS or app history")
+    wallet_digits = re.sub(r"\D", "", x.wallet)
+    if wallet_digits.startswith("880"):
+        wallet_digits = "0" + wallet_digits[3:]
+    if not re.fullmatch(r"01[3-9]\d{8}", wallet_digits):
+        raise HTTPException(400, "Enter a valid Bangladesh mobile number")
     with db() as c:
         try:
             c.execute("INSERT INTO requests(user_id,kind,amount,method,wallet,trx,created,updated) VALUES(?,?,?,?,?,?,?,?)",
-                      (u["id"],"deposit",x.amount,x.method.lower(),x.wallet,x.trx,datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
+                      (u["id"],"deposit",x.amount,method,wallet_digits,trx,datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
         except sqlite3.IntegrityError: raise HTTPException(409,"This Transaction ID was already submitted")
         notice(c,u["id"],"Deposit pending",f"৳{x.amount} deposit request received. Admin verification is pending.")
     return {"message":"Deposit request submitted"}
 @app.post("/api/withdraw")
 def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
+    if not PAYMENTS_ENABLED:
+        raise HTTPException(403, "Test mode: real-money withdrawals are disabled")
     u=get_user(authorization.replace("Bearer ",""))
     if x.amount < 200: raise HTTPException(400,"Minimum withdrawal is ৳200")
+    method = x.method.strip().lower()
+    if method not in ("bkash", "nagad"):
+        raise HTTPException(400, "Choose bKash or Nagad")
+    wallet_digits = re.sub(r"\D", "", x.wallet)
+    if wallet_digits.startswith("880"):
+        wallet_digits = "0" + wallet_digits[3:]
+    if not re.fullmatch(r"01[3-9]\d{8}", wallet_digits):
+        raise HTTPException(400, "Enter a valid Bangladesh mobile number")
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         fresh=c.execute("SELECT balance,withdrawable FROM users WHERE id=?",(u["id"],)).fetchone()
         if fresh["withdrawable"] < x.amount:
             raise HTTPException(400,"Insufficient withdrawable balance")
@@ -174,7 +248,7 @@ def withdraw(x: MoneyRequest, authorization: str = Header(default="")):
         c.execute("INSERT INTO ledger(user_id,amount,kind,ref,created) VALUES(?,?,?,?,?)",
                   (u["id"],-x.amount,"withdraw_reserve","WRES-"+secrets.token_hex(10),datetime.utcnow().isoformat()))
         c.execute("INSERT INTO requests(user_id,kind,amount,method,wallet,trx,created,updated) VALUES(?,?,?,?,?,?,?,?)",
-                  (u["id"],"withdraw",x.amount,x.method.lower(),x.wallet,"W-"+secrets.token_hex(12),datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
+                  (u["id"],"withdraw",x.amount,method,wallet_digits,"W-"+secrets.token_hex(12),datetime.utcnow().isoformat(),datetime.utcnow().isoformat()))
         notice(c,u["id"],"Withdrawal pending",f"৳{x.amount} withdrawal request received. Admin will review it.")
     return {"message":"Withdrawal request submitted"}
 @app.get("/api/notices")
@@ -192,8 +266,25 @@ def history(authorization: str = Header(default="")):
 
 @app.post("/api/admin/login")
 def admin_login(x: Login):
-    if x.phone != ADMIN_USER or x.password != ADMIN_PASSWORD: raise HTTPException(401,"Invalid admin credentials")
-    return {"admin_key":pw_hash(ADMIN_PASSWORD)}
+    if x.phone != ADMIN_USER or x.password != ADMIN_PASSWORD:
+        raise HTTPException(401, "Invalid admin credentials")
+    token = secrets.token_urlsafe(40)
+    now = datetime.utcnow()
+    expires = (now + timedelta(hours=12)).isoformat()
+    with db() as c:
+        c.execute("DELETE FROM admin_sessions WHERE expires_at<=?", (now.isoformat(),))
+        c.execute(
+            "INSERT INTO admin_sessions(token,expires_at,created) VALUES(?,?,?)",
+            (token, expires, now.isoformat())
+        )
+    return {"admin_key": token, "expires_at": expires}
+
+@app.post("/api/admin/logout")
+def admin_logout(x_admin_key: str = Header(default="")):
+    if x_admin_key:
+        with db() as c:
+            c.execute("DELETE FROM admin_sessions WHERE token=?", (x_admin_key,))
+    return {"ok": True}
 
 @app.get("/api/admin/requests")
 def admin_requests(x_admin_key: str = Header(default="")):
@@ -210,6 +301,7 @@ def decide(rid: int, x: Decision, x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
     if x.action not in ("approve","reject","paid"): raise HTTPException(400,"Invalid action")
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         r=c.execute("SELECT * FROM requests WHERE id=?",(rid,)).fetchone()
         if not r: raise HTTPException(404,"Request not found")
         if r["status"] != "pending": raise HTTPException(409,"Request already processed")
@@ -231,7 +323,9 @@ def decide(rid: int, x: Decision, x_admin_key: str = Header(default="")):
                 c.execute("UPDATE users SET balance=balance+?, withdrawable=withdrawable+? WHERE id=?",(r["amount"],r["amount"],r["user_id"]))
                 c.execute("INSERT INTO ledger(user_id,amount,kind,ref,created) VALUES(?,?,?,?,?)",
                           (r["user_id"],r["amount"],"withdraw_refund","WREF-"+str(rid),now))
-        c.execute("UPDATE requests SET status=?,reason=?,updated=? WHERE id=?",(status,x.reason,now,rid))
+        updated = c.execute("UPDATE requests SET status=?,reason=?,updated=? WHERE id=? AND status='pending'",(status,x.reason,now,rid))
+        if updated.rowcount != 1:
+            raise HTTPException(409, "Request already processed")
         notice(c,r["user_id"],title,body)
     return {"message":"Request updated","status":status}
 
@@ -244,6 +338,48 @@ def admin_summary(x_admin_key: str = Header(default="")):
         deposits=c.execute("SELECT COALESCE(SUM(amount),0) n FROM requests WHERE kind='deposit' AND status='approved'").fetchone()["n"]
         withdrawals=c.execute("SELECT COALESCE(SUM(amount),0) n FROM requests WHERE kind='withdraw' AND status='paid'").fetchone()["n"]
     return {"users":users,"pending":pending,"approved_deposits":deposits,"paid_withdrawals":withdrawals}
+
+
+@app.get("/api/admin/matches")
+def admin_match_report(x_admin_key: str = Header(default="")):
+    admin_auth(x_admin_key)
+    with db() as c:
+        matches = [dict(r) for r in c.execute("""
+            SELECT m.id,m.game_id,g.name AS game_name,m.player1_id,
+                   p1.username AS player1_name,m.player2_id,
+                   p2.username AS player2_name,m.entry_fee,m.winning_price,
+                   m.app_fee,m.status,m.winner_id,w.username AS winner_name,
+                   CASE WHEN m.winner_id=m.player1_id THEN p2.username
+                        WHEN m.winner_id=m.player2_id THEN p1.username ELSE NULL END AS loser_name,
+                   m.created,m.updated
+            FROM matches m
+            LEFT JOIN games g ON g.id=m.game_id
+            LEFT JOIN users p1 ON p1.id=m.player1_id
+            LEFT JOIN users p2 ON p2.id=m.player2_id
+            LEFT JOIN users w ON w.id=m.winner_id
+            ORDER BY m.id DESC LIMIT 300
+        """).fetchall()]
+        refunds = [dict(r) for r in c.execute("""
+            SELECT l.id,l.user_id,u.username,u.phone,l.amount,l.ref,l.created
+            FROM ledger l JOIN users u ON u.id=l.user_id
+            WHERE l.kind='match_refund' ORDER BY l.id DESC LIMIT 300
+        """).fetchall()]
+        platform_fees = c.execute(
+            "SELECT COALESCE(SUM(amount),0) FROM platform_ledger"
+        ).fetchone()[0]
+        platform_entries = [dict(r) for r in c.execute("""
+            SELECT match_id,amount,kind,created FROM platform_ledger
+            ORDER BY match_id DESC LIMIT 300
+        """).fetchall()]
+        totals = {
+            "matches": len(matches),
+            "completed": sum(1 for m in matches if m["status"] == "completed"),
+            "cancelled": sum(1 for m in matches if m["status"] == "cancelled"),
+            "platform_fees": int(platform_fees or 0),
+            "refund_total": sum(int(r["amount"] or 0) for r in refunds)
+        }
+    return {"totals": totals, "matches": matches,
+            "platform_entries": platform_entries, "refunds": refunds}
 
 @app.get("/api/admin/users")
 def admin_users(x_admin_key: str = Header(default="")):
@@ -270,6 +406,7 @@ def admin_adjust_balance(uid: int, amount: int, reason: str = "", x_admin_key: s
         raise HTTPException(400, "Amount cannot be zero")
     now = datetime.utcnow().isoformat()
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         u = c.execute("SELECT id,balance FROM users WHERE id=?", (uid,)).fetchone()
         if not u:
             raise HTTPException(404, "User not found")
@@ -298,6 +435,7 @@ class OfferData(BaseModel):
     description: str = ""
     image: str = ""
     link: str = ""
+    expires_at: str = ""
 
 @app.post("/api/admin/users/{uid}/winning")
 def admin_add_winning(uid: int, amount: int, reason: str = "Match winning", x_admin_key: str = Header(default="")):
@@ -306,6 +444,7 @@ def admin_add_winning(uid: int, amount: int, reason: str = "Match winning", x_ad
         raise HTTPException(400, "Winning amount must be positive")
     now = datetime.utcnow().isoformat()
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         u = c.execute("SELECT id,balance,withdrawable FROM users WHERE id=?", (uid,)).fetchone()
         if not u:
             raise HTTPException(404, "User not found")
@@ -374,6 +513,25 @@ def public_games():
         ).fetchall()]
 
 
+@app.get("/api/matches/active")
+def active_match(authorization: str = Header(default="")):
+    u = get_user(authorization.replace("Bearer ", ""))
+    with db() as c:
+        now = datetime.utcnow()
+        cutoff = (now - timedelta(minutes=10)).isoformat()
+        c.execute("""
+            UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
+            WHERE status='waiting' AND COALESCE(updated,created)<?
+        """, (now.isoformat(), cutoff))
+        m = c.execute("""
+            SELECT id,status FROM matches
+            WHERE (player1_id=? OR player2_id=?)
+              AND status IN ('waiting','matched','playing')
+            ORDER BY id DESC LIMIT 1
+        """, (u["id"], u["id"])).fetchone()
+    return {"match_id": m["id"], "status": m["status"]} if m else {"match_id": None}
+
+
 @app.post("/api/matches/join")
 def join_match(x: MatchJoin, authorization: str = Header(default="")):
     u = get_user(authorization.replace("Bearer ", ""))
@@ -381,6 +539,11 @@ def join_match(x: MatchJoin, authorization: str = Header(default="")):
 
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
+        cutoff = (datetime.utcnow() - timedelta(minutes=10)).isoformat()
+        c.execute("""
+            UPDATE matches SET status='cancelled',last_action='waiting_timeout',updated=?
+            WHERE status='waiting' AND COALESCE(updated,created)<?
+        """, (datetime.utcnow().isoformat(), cutoff))
 
         game = c.execute(
             "SELECT * FROM games WHERE id=? AND active=1", (x.game_id,)
@@ -405,10 +568,17 @@ def join_match(x: MatchJoin, authorization: str = Header(default="")):
         """, (u["id"], u["id"])).fetchone()
 
         if existing:
-            if existing["status"] == "waiting" and existing["player2_id"] is None:
-                return {"match_id": existing["id"], "status": "waiting",
-                        "message": "Waiting for another player"}
-            raise HTTPException(409, "You already have an active match")
+            # Reconnect to the player's current match instead of returning
+            # HTTP 409 when the player taps JOIN again or reloads the app.
+            return {
+                "match_id": existing["id"],
+                "status": existing["status"],
+                "message": (
+                    "Waiting for another player"
+                    if existing["status"] == "waiting" and existing["player2_id"] is None
+                    else "Resuming your active match"
+                )
+            }
 
         waiting = c.execute("""
             SELECT * FROM matches
@@ -636,6 +806,14 @@ def move_ludo_token(match_id: int, token_index: int,
 
                 notice(c, u["id"], "You won!",
                        f"Match #{match_id}: Winning Prize ৳{prize} credited.")
+                loser_id = m["player2_id"] if u["id"] == m["player1_id"] else m["player1_id"]
+                if loser_id:
+                    notice(c, loser_id, "Match completed",
+                           f"Match #{match_id}: you lost. The winner received ৳{prize}.")
+                c.execute("""
+                    INSERT OR IGNORE INTO platform_ledger(match_id,amount,kind,created)
+                    VALUES(?,?,?,?)
+                """, (match_id, int(m["app_fee"]), "platform_fee", now))
             else:
                 raise HTTPException(409, "Prize was already paid")
 
@@ -678,6 +856,93 @@ def get_match(match_id: int, authorization: str = Header(default="")):
         return dict(m)
 
 
+@app.post("/api/matches/{match_id}/leave")
+def leave_match(match_id: int, authorization: str = Header(default="")):
+    u = get_user(authorization.replace("Bearer ", ""))
+    now = datetime.utcnow().isoformat()
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        m = c.execute("SELECT * FROM matches WHERE id=?", (match_id,)).fetchone()
+        if not m:
+            raise HTTPException(404, "Match not found")
+        if u["id"] not in (m["player1_id"], m["player2_id"]):
+            raise HTTPException(403, "Not your match")
+        if m["status"] in ("completed", "cancelled"):
+            return {"status": m["status"], "message": "Match already finished"}
+        players = [pid for pid in (m["player1_id"], m["player2_id"]) if pid]
+        state = json.loads(m["state_json"] or "{}")
+        positions = (state.get("players") or {})
+        has_moved = any(
+            isinstance(positions.get(slot), list) and any(pos >= 0 for pos in positions[slot])
+            for slot in ("1", "2")
+        )
+        if not has_moved:
+            refunded = 0
+            for uid in players:
+                charges = c.execute("""
+                    SELECT kind, COALESCE(SUM(-amount),0) AS amount
+                    FROM ledger
+                    WHERE user_id=? AND ref IN (?,?)
+                    AND kind IN ('match_entry_deposit','match_entry_winning')
+                    GROUP BY kind
+                """, (uid, f"MATCH-{match_id}-{uid}-D", f"MATCH-{match_id}-{uid}-W")).fetchall()
+                dep = win = 0
+                for row in charges:
+                    if row["kind"] == "match_entry_deposit": dep = int(row["amount"])
+                    elif row["kind"] == "match_entry_winning": win = int(row["amount"])
+                total = dep + win
+                if total:
+                    c.execute("""
+                        UPDATE users SET balance=balance+?,
+                            deposit_balance=deposit_balance+?,
+                            withdrawable=withdrawable+? WHERE id=?
+                    """, (total, dep, win, uid))
+                    c.execute("""
+                        INSERT INTO ledger(user_id,amount,kind,ref,created)
+                        VALUES(?,?,?,?,?)
+                    """, (uid, total, "match_refund", f"MATCH-{match_id}-{uid}-REFUND", now))
+                    notice(c, uid, "Match cancelled — refund",
+                           f"Match #{match_id} cancelled before the first move. ৳{total} has been refunded.")
+                    refunded += total
+            c.execute("""
+                UPDATE matches SET status='cancelled', payout_done=1,
+                    dice_value=NULL, last_action='cancelled_refund', updated=?
+                WHERE id=?
+            """, (now, match_id))
+            return {"status": "cancelled", "refunded": refunded,
+                    "message": "Match cancelled and entry fees refunded"}
+        opponent = m["player2_id"] if u["id"] == m["player1_id"] else m["player1_id"]
+        if not opponent:
+            raise HTTPException(409, "Opponent is not available")
+        if not m["payout_done"]:
+            prize = int(m["winning_price"])
+            c.execute("""
+                UPDATE users SET balance=balance+?, withdrawable=withdrawable+?
+                WHERE id=?
+            """, (prize, prize, opponent))
+            if c.execute("SELECT changes()").fetchone()[0] != 1:
+                raise HTTPException(500, "Winner payout failed")
+            c.execute("""
+                INSERT INTO ledger(user_id,amount,kind,ref,created)
+                VALUES(?,?,?,?,?)
+            """, (opponent, prize, "match_winning", f"MATCH-{match_id}-PRIZE", now))
+            c.execute("""
+                UPDATE matches SET status='completed', winner_id=?,
+                    payout_done=1, dice_value=NULL, last_action='player_exit',
+                    updated=? WHERE id=?
+            """, (opponent, now, match_id))
+            notice(c, opponent, "You won — opponent left",
+                   f"Match #{match_id}: opponent left after play began. ৳{prize} prize credited.")
+            c.execute("""
+                INSERT OR IGNORE INTO platform_ledger(match_id,amount,kind,created)
+                VALUES(?,?,?,?)
+            """, (match_id, int(m["app_fee"]), "platform_fee", now))
+            notice(c, u["id"], "Match lost",
+                   f"Match #{match_id}: you left after the first move. The opponent won.")
+        return {"status": "completed", "winner_id": opponent,
+                "message": "You left the match; opponent awarded the win"}
+
+
 @app.get("/api/admin/offers")
 def admin_offers(x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
@@ -690,8 +955,8 @@ def create_offer(x: OfferData, x_admin_key: str = Header(default="")):
     now = datetime.utcnow().isoformat()
     with db() as c:
         cur = c.execute(
-            "INSERT INTO offers(title,description,image,link,created) VALUES(?,?,?,?,?)",
-            (x.title, x.description, x.image, x.link, now)
+            "INSERT INTO offers(title,description,image,link,expires_at,created) VALUES(?,?,?,?,?,?)",
+            (x.title, x.description, x.image, x.link, x.expires_at, now)
         )
         return {"ok": True, "id": cur.lastrowid}
 
@@ -700,8 +965,8 @@ def edit_offer(oid: int, x: OfferData, x_admin_key: str = Header(default="")):
     admin_auth(x_admin_key)
     with db() as c:
         cur = c.execute(
-            "UPDATE offers SET title=?,description=?,image=?,link=? WHERE id=?",
-            (x.title, x.description, x.image, x.link, oid)
+            "UPDATE offers SET title=?,description=?,image=?,link=?,expires_at=? WHERE id=?",
+            (x.title, x.description, x.image, x.link, x.expires_at, oid)
         )
         if not cur.rowcount:
             raise HTTPException(404, "Offer not found")
@@ -729,7 +994,7 @@ def delete_offer(oid: int, x_admin_key: str = Header(default="")):
 def public_offers():
     with db() as c:
         return [dict(r) for r in c.execute(
-            "SELECT id,title,description,image,link FROM offers WHERE active=1 ORDER BY id DESC"
+            "SELECT id,title,description,image,link,expires_at FROM offers WHERE active=1 AND (expires_at IS NULL OR expires_at='' OR date(expires_at)>=date('now')) ORDER BY id DESC"
         ).fetchall()]
 
 @app.get("/api/admin/referrals")

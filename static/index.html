@@ -13,8 +13,8 @@
 .option-icon.facebook{background:#1877f2;color:#fff;font-family:Arial;font-size:28px}
 .option-icon.telegram{background:#168ac4;color:#fff}.option-icon.blue{background:#174b82;color:#fff}
 .profile-option.inactive{opacity:.8;cursor:default}
-.info-modal{position:fixed;inset:0;background:#090012eF;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
-.info-panel{width:min(520px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#310052,#180027);border:1px solid #d4a72c;border-radius:19px;padding:16px;box-shadow:0 15px 50px #000b}
+.info-modal{position:fixed;inset:0;background:radial-gradient(circle at top,#4a0874 0,#1a0030 48%,#10001d 100%);z-index:50;display:flex;align-items:stretch;justify-content:center;padding:0}
+.info-panel{width:min(540px,100%);height:100%;max-height:100vh;overflow:auto;background:linear-gradient(145deg,#310052,#180027);border:0;border-radius:0;padding:18px 16px 30px;box-shadow:none}
 .info-head{display:flex;justify-content:space-between;align-items:center;color:#ffd700;font-size:18px;margin-bottom:12px}
 .info-head button{background:#492064;color:white;border:1px solid #8c5cab;border-radius:9px;padding:7px 12px}
 .info-content{font-size:13px;line-height:1.75;color:#f5eaff}
@@ -36,32 +36,98 @@
 .game-info b{display:block;font-size:17px;color:#fff;margin-top:4px}
 .game-prize{color:#ffe17a!important}
 .game-join{width:100%;margin-top:13px}
-\n</style></head><body><div class="wrap"><header><div class="brand"><div class="crown">♛</div><div><b>LUDOWIN</b><small>PLAY • WIN • EARN</small></div></div><span class="pill" id="headerUser">GUEST</span>
+\n
+/* Royal purple/gold home screen */
+.home-top{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 13px}
+.home-greet small{display:block;color:#d9c7ee;font-size:11px;letter-spacing:.8px}
+.home-greet b{display:block;font-size:19px;color:#fff;margin-top:3px}
+.home-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe98b,#c68b00);display:grid;place-items:center;color:#32104c;font-size:23px;border:1px solid #fff0a6}
+.home-balance{background:linear-gradient(130deg,#6b22a0,#35105d 70%,#704700);border:1px solid #d8b34e;border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 10px 24px #0004}
+.home-balance-head{display:flex;justify-content:space-between;align-items:center;color:#f5e8ff;font-size:11px}
+.home-balance-amount{font-size:30px;font-weight:900;color:#ffe17a;margin:8px 0 12px}
+.home-balance-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-balance-actions button{padding:10px 8px;border-radius:11px;font-size:13px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.home-shortcut{min-width:0;border:1px solid #70418b;background:linear-gradient(145deg,#351052,#210039);border-radius:15px;padding:12px 4px 10px;color:#fff;text-align:center;min-height:94px}
+.home-shortcut .hs-icon{width:43px;height:43px;margin:0 auto 7px;border-radius:14px;display:grid;place-items:center;background:#512078;color:#ffe17a;font-size:23px}
+.home-shortcut b{display:block;font-size:10px;line-height:1.3}
+.home-shortcut:active{transform:scale(.97)}
+.home-section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}
+.home-section-title b{font-size:16px}
+.home-section-title span{font-size:10px;color:#ffdf78}
+.home-promo{border:1px solid #9d7131;border-radius:17px;background:linear-gradient(110deg,#3d155b,#241039);padding:14px;display:flex;align-items:center;gap:12px;margin:10px 0}
+.home-promo-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:#6a4200;display:grid;place-items:center;font-size:25px}
+.home-promo p{font-size:11px;color:#d8c8e8;margin:4px 0 0}
+.home-recent{border:1px solid #70418b;background:#260040;border-radius:16px;padding:13px;margin-bottom:12px}
+.home-recent-row{display:flex;align-items:center;gap:10px}
+.home-recent-icon{width:39px;height:39px;border-radius:12px;background:#4b236b;display:grid;place-items:center;font-size:21px}
+.home-recent-row>div:nth-child(2){flex:1}
+.home-recent-row b{font-size:12px;display:block}
+.home-recent-row small{font-size:10px}
+@media(max-width:370px){.home-shortcuts{gap:7px}.home-shortcut{padding-left:2px;padding-right:2px}.home-shortcut .hs-icon{width:38px;height:38px}}
+
+
+
+/* Premium trust headline and home offer panel */
+.home-trust-title{font-size:clamp(18px,5vw,22px);font-weight:950;line-height:1.4;margin:9px 0 8px;background:linear-gradient(100deg,#fff7c2 0%,#ffd34d 28%,#fff 52%,#e9c2ff 76%,#ffd34d 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 2px 14px #f5c54235;filter:drop-shadow(0 2px 5px #160020)}
+.home-offers-panel{margin:12px 0 15px;padding:12px;border:1px solid #d6ad42;border-radius:17px;background:linear-gradient(145deg,#351052,#1d0032 70%,#4a3000);box-shadow:0 10px 24px #0005}
+.home-offers-panel .title{margin:0 2px 8px}
+.home-offers-panel .card{margin:8px 0;background:linear-gradient(130deg,#3a1458,#210039);border-color:#9d7131}
+.home-offers-panel .offer-empty{padding:13px;border:1px dashed #a27a39;border-radius:12px;color:#e8d9f5;font-size:12px;text-align:center}
+/* Matching LUDOWIN premium login / signup screen */
+.authbox{max-width:440px;margin:22px auto 35px;padding:0 4px}.auth-brand{text-align:center;padding:12px 8px 5px}.auth-crown{width:76px;height:76px;margin:0 auto 10px;border-radius:25px;display:grid;place-items:center;font-size:43px;color:#3a0758;background:linear-gradient(145deg,#fff2a5,#e2a900);border:2px solid #fff0a6;box-shadow:0 9px 28px #0005}.auth-brand .brandbig{font-size:29px;letter-spacing:4px;text-shadow:0 3px 14px #0008}.auth-tagline{font-size:10px;letter-spacing:3px;color:#ffe17a;font-weight:900;margin-top:3px}.auth-brand p{font-size:12px;color:#ddc9ee;margin:9px 0 13px}.auth-feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.auth-feature-row>div{background:#2b0844;border:1px solid #70418b;border-radius:13px;padding:9px 4px;text-align:center}.auth-feature-row b{display:block;font-size:19px}.auth-feature-row span{display:block;font-size:9px;letter-spacing:.6px;color:#e8d9f5;margin-top:3px;font-weight:800}.auth-card{background:linear-gradient(150deg,#351052,#1d0032 78%);border:1px solid #9d7131;border-radius:22px;padding:18px 16px;box-shadow:0 14px 32px #0005}.auth-heading{text-align:center;margin:1px 0 15px}.auth-heading>span{font-size:10px;color:#ffe17a;letter-spacing:2px;font-weight:900}.auth-heading h2{font-size:20px;margin:6px 0;color:#fff}.auth-heading p{font-size:11px;color:#d4c4e8;margin:0;line-height:1.5}.auth-tabs{background:#1a002b;border:1px solid #684184;border-radius:13px;padding:4px;gap:5px}.auth-tabs button{border:0;border-radius:9px;font-weight:900;letter-spacing:.8px}.auth-tabs button.active{background:linear-gradient(135deg,#ffe98b,#e8ad00);color:#2b0641;box-shadow:0 3px 10px #0004}.auth-card .field{margin:13px 0}.auth-card .field label{font-size:12px;color:#f1e5ff}.auth-card input{padding:14px 13px;border-radius:12px;background:#160024;border-color:#684184}.auth-card input::placeholder{color:#a993bd}.auth-submit{min-height:48px;margin-top:9px;font-size:14px;letter-spacing:.5px}.auth-submit span{float:right;font-size:19px;line-height:16px}.auth-message{text-align:center;min-height:18px;font-size:12px;margin:10px 0 2px}.auth-foot{text-align:center;border-top:1px solid #ffffff18;margin-top:13px;padding-top:12px;font-size:10px;color:#c9b5dc}@media(max-width:370px){.authbox{margin-top:12px}.auth-card{padding:15px 12px}.auth-brand .brandbig{font-size:26px}}
+</style></head><body><div id="uiDialog" style="display:none;position:fixed;inset:0;background:#080010cc;z-index:1000;align-items:center;justify-content:center;padding:18px"><div style="width:min(420px,100%);background:linear-gradient(145deg,#3b075f,#19002b);border:1px solid #d6ad42;border-radius:18px;padding:20px;box-shadow:0 18px 55px #000b"><h2 id="uiDialogTitle" style="margin-top:0;color:#ffd700">LUDOWIN</h2><p id="uiDialogMessage" style="white-space:pre-wrap"></p><div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn secondary" id="uiDialogCancel">বাতিল</button><button class="btn" id="uiDialogOk">ঠিক আছে</button></div></div></div><div id="uiToast" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1100;background:#32104c;border:1px solid #d6ad42;border-radius:12px;padding:12px 18px;max-width:90vw;box-shadow:0 8px 25px #0008"></div><div class="wrap"><header><div class="brand"><div class="crown">♛</div><div><b>LUDOWIN</b><small>PLAY • WIN • EARN</small></div></div><span class="pill" id="headerUser">GUEST</span>
 <button id="bellButton" onclick="toggleNotifications()" style="position:relative;background:transparent;border:1px solid #8c6cab;border-radius:50%;width:42px;height:42px;color:#ffd700;font-size:21px">🔔<i id="noticeDot" class="hide" style="position:absolute;right:2px;top:2px;width:10px;height:10px;background:#ff3030;border-radius:50%;border:1px solid white"></i></button>
 <div id="notificationPopup" class="hide" style="position:absolute;right:12px;top:65px;width:min(340px,90vw);max-height:65vh;overflow:auto;background:#250044;border:1px solid #d4a72c;border-radius:15px;padding:14px;box-shadow:0 8px 25px #000b;z-index:20">
 <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd700">🔔 Notifications</b><button onclick="toggleNotifications()" style="background:#492064;color:white;border:0;border-radius:8px;padding:5px 10px">বন্ধ করুন ✕</button></div>
 <div id="noticeItems">লোড হচ্ছে...</div></div></header><main>
-<section id="authView" class="authbox"><div class="brandbig">♛ LUDOWIN</div><div style="margin:16px 0;padding:20px 14px;text-align:center;border:2px solid #e7bd55;border-radius:18px;background:linear-gradient(135deg,#32105e,#6d35a0);box-shadow:0 5px 18px #0003">
-<div style="font-size:30px">🎁 ✨ 🎁</div>
-<h2 style="color:#ffd76a;font-size:25px;margin:9px 0">নতুন অ্যাকাউন্ট খুললেই</h2>
-<div style="font-size:42px;font-weight:900;color:#fff">৳১০</div>
-<h3 style="color:#ffe49a;margin:5px 0">স্বাগতম বোনাস!</h3>
-<p style="color:#fff;margin:8px 0 0;font-size:13px">LUDOWIN পরিবারের নতুন সদস্যদের জন্য বিশেষ উপহার</p>
-</div><div class="card"><div class="tabs"><button id="loginTab" class="active" onclick="showAuth('login')">Login</button><button id="signupTab" onclick="showAuth('signup')">Sign Up</button></div><div id="loginForm"><div class="field"><label>মোবাইল নম্বর</label><input id="loginPhone" name="customer-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></div><div class="field"><label>পাসওয়ার্ড</label><input id="loginPass" name="customer-password" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div><button class="btn full" onclick="login()">LOGIN</button></div><div id="signupForm" class="hide"><div class="field"><label>আপনার নাম</label><input id="signupName" placeholder="নাম লিখুন"></div><div class="field"><label>মোবাইল নম্বর</label><input id="signupPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="signupPass" type="password" placeholder="পাসওয়ার্ড"></div><button class="btn full" onclick="signup()">CREATE ACCOUNT</button></div><p id="authMsg" class="muted"></p></div></section>
-<div id="appView" class="hide"><section id="home" class="page active"><div class="hero"><div class="eyebrow">WELCOME TO LUDOWIN</div><h1>খেলুন, জিতুন, আনন্দ করুন!</h1><p>আপনার Ludo journey শুরু হোক আজই।</p><button class="btn" onclick="go('tournament')">টুর্নামেন্ট দেখুন →</button></div><div class="grid2"><div class="card"><small>WALLET BALANCE</small><h2 id="homeBalance">৳0</h2></div><div class="card"><small>ACCOUNT</small><h2 style="font-size:16px">ACTIVE</h2></div></div><div class="title"><h2>চলমান টুর্নামেন্ট</h2><span>COMING SOON</span></div><div class="card"><b>🏆 Daily Ludo Challenge</b><p class="muted">লাইভ ম্যাচ ও টুর্নামেন্ট শিগগিরই চালু হবে।</p></div></section>
+<section id="authView" class="authbox">
+<div class="auth-brand"><div class="auth-crown">♛</div><div class="brandbig">LUDOWIN</div><div class="auth-tagline">PLAY • WIN • ENJOY</div><p>আপনার পরবর্তী Ludo ম্যাচ শুরু হোক এখান থেকেই</p></div>
+<div class="auth-feature-row"><div><b>🎲</b><span>LIVE LUDO</span></div><div><b>⚖️</b><span>FAIR PLAY</span></div><div><b>🏆</b><span>2 PLAYERS</span></div></div>
+<div class="auth-card"><div class="auth-heading"><span>WELCOME</span><h2>অ্যাকাউন্টে প্রবেশ করুন</h2><p>খেলা চালিয়ে যেতে Login করুন অথবা নতুন অ্যাকাউন্ট খুলুন</p></div>
+<div class="tabs auth-tabs"><button id="loginTab" class="active" onclick="showAuth('login')">LOGIN</button><button id="signupTab" onclick="showAuth('signup')">SIGN UP</button></div>
+<div id="loginForm"><div class="field"><label>📱 মোবাইল নম্বর</label><input id="loginPhone" name="customer-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></div><div class="field"><label>🔒 পাসওয়ার্ড</label><input id="loginPass" name="customer-password" type="password" autocomplete="new-password" placeholder="আপনার পাসওয়ার্ড"></div><button class="btn full auth-submit" onclick="login()">LOGIN করুন <span>→</span></button></div>
+<div id="signupForm" class="hide"><div class="field"><label>👤 আপনার নাম</label><input id="signupName" placeholder="সম্পূর্ণ নাম লিখুন" autocomplete="name"></div><div class="field"><label>📱 মোবাইল নম্বর</label><input id="signupPhone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div><div class="field"><label>🔒 পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="signupPass" type="password" placeholder="নতুন পাসওয়ার্ড" autocomplete="new-password"></div><button class="btn full auth-submit" onclick="signup()">অ্যাকাউন্ট তৈরি করুন <span>→</span></button></div>
+<p id="authMsg" class="muted auth-message"></p><div class="auth-foot">🔐 আপনার অ্যাকাউন্ট সুরক্ষিত রাখুন · LUDOWIN</div></div></section>
+<div id="appView" class="hide"><section id="home" class="page active">
+<div class="home-top"><div class="home-greet"><small>WELCOME BACK TO</small><b>LUDOWIN 👑</b></div><div class="home-avatar">♛</div></div>
+<div class="home-promo" style="display:block;text-align:center;padding:19px 16px;background:linear-gradient(125deg,#6a0dad,#2b0647 62%,#765000);border:1px solid #e2bd55;box-shadow:0 10px 25px #0005">
+ <div style="font-size:29px;margin-bottom:5px">👑 🎲 🏆</div>
+ <div style="font-size:10px;letter-spacing:2px;font-weight:900;color:#ffe17a">WELCOME TO LUDOWIN</div>
+ <div class="home-trust-title">বাংলাদেশের বিশ্বস্ত Ludo Tournament Game</div>
+ <div style="font-size:11px;color:#f0e3ff">Fair Play • Live Match • Tournament</div>
+</div>
+<div class="home-balance">
+ <div class="home-balance-head"><span>💎 WALLET BALANCE</span><span>● ACTIVE</span></div>
+ <div class="home-balance-amount" id="homeBalance">৳0</div>
+ <div class="home-balance-actions"><button class="btn" onclick="go('wallet');showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="go('wallet');showMoney('withdraw')">↗ Withdraw</button></div>
+</div>
+<div class="home-section-title"><b>Quick Actions</b><span>PLAY YOUR WAY</span></div>
+<div class="home-shortcuts">
+ <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🎲</span><b>Play Game</b></button>
+ <button class="home-shortcut" onclick="go('tournament')"><span class="hs-icon">🏆</span><b>Tournament</b></button>
+ <button class="home-shortcut" onclick="toggleHomeOffers()"><span class="hs-icon">🎁</span><b>Offers</b></button>
+ <button class="home-shortcut" onclick="uiAlert('Refer & Earn সুবিধা শিগগিরই চালু হবে।')"><span class="hs-icon">👥</span><b>Refer & Earn</b></button>
+</div>
+<div id="homeOffersPanel" class="home-offers-panel hide"><div class="title"><h2>🎁 বিশেষ অফার</h2><span>ADMIN OFFERS</span></div><div id="homeCustomerOffers"><div class="offer-empty">অফার লোড হচ্ছে...</div></div></div>
+<div class="home-promo"><div class="home-promo-icon">🏆</div><div style="flex:1"><b>Ready for your next match?</b><p>প্রতিপক্ষ খুঁজে Ludo ম্যাচ শুরু করুন।</p></div><button class="btn" onclick="go('tournament')">PLAY</button></div>
+<div class="home-section-title"><b>Recent Activity</b><span onclick="go('history')" style="cursor:pointer">VIEW ALL →</span></div>
+<div class="home-recent"><div class="home-recent-row"><div class="home-recent-icon">📜</div><div><b>Game & Wallet History</b><small>আপনার সাম্প্রতিক অনুরোধ ও ম্যাচের তথ্য</small></div><button class="btn secondary" style="padding:8px 10px" onclick="go('history')">Open</button></div></div>
+</section>
 <section id="tournament" class="page">
 <div class="title"><h2>🏆 Tournament</h2><span id="gameCount">ACTIVE GAMES</span></div>
-<div id="customerGameList"><div class="card">গেম লোড হচ্ছে...</div></div>
-<div id="liveMatchBoard" class="card hide" style="margin-top:16px"><h2>🎲 LIVE LUDO MATCH</h2><div id="matchInfo">ম্যাচ লোড হচ্ছে...</div><div id="ludoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:360px;margin:15px auto"></div><div id="diceInfo" style="text-align:center;font-size:20px;margin:12px"></div><div id="tokenControls" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div><button class="btn secondary full" onclick="closeLiveMatch()">ম্যাচ বোর্ড বন্ধ করুন</button></div>
+<div id="customerOffers"><div class="card">Offers লোড হচ্ছে...</div></div><div id="customerGameList"><div class="card">গেম লোড হচ্ছে...</div></div>
+<div id="liveMatchBoard" class="card hide" style="margin-top:16px"><h2>🎲 LIVE LUDO MATCH</h2><div id="matchInfo">ম্যাচ লোড হচ্ছে...</div><div id="ludoBoard" style="display:block;max-width:360px;margin:15px auto"></div><div id="diceInfo" style="text-align:center;font-size:20px;margin:12px"></div><div id="tokenControls" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div><button class="btn secondary full" onclick="closeLiveMatch()">বোর্ড লুকান</button><button class="btn full" style="background:linear-gradient(135deg,#ffb1b1,#d93030);color:#300" onclick="leaveLiveMatch()">ম্যাচ ছেড়ে দিন</button></div>
 </section>
 <section id="wallet" class="page"><div class="title"><h2>💰 My Wallet</h2></div><div class="hero"><div class="eyebrow">AVAILABLE BALANCE</div><h1 id="walletBalance">৳0</h1><p>অ্যাডমিন অনুমোদিত ব্যালেন্স</p></div><div class="grid2"><button class="btn" onclick="showMoney('deposit')">＋ Deposit</button><button class="btn secondary" onclick="showMoney('withdraw')">↗ Withdraw</button></div><div class="card hide" id="moneyForm"><h3 id="moneyTitle">Deposit Request</h3><div id="payInfo" class="notice">
-<b>নিচের আপনার পছন্দের মাধ্যমটি নির্বাচন করে Send Money করুন</b>
+<b>এটি শুধু পরীক্ষামূলক অ্যাপ — কোনো টাকা পাঠাবেন না</b>
 <div class="pay-brand-list">
-<div class="pay-brand"><span class="pay-logo bkash-logo">bK</span><span><b>bKash Personal</b><strong>01730978082</strong><small>Send Money করুন</small></span></div>
-<div class="pay-brand"><span class="pay-logo nagad-logo">N</span><span><b>Nagad Personal</b><strong>01730978082</strong><small>Send Money করুন</small></span></div>
+<div class="pay-brand"><span class="pay-logo bkash-logo">bK</span><span><b>bKash Personal</b><strong>01730978082</strong><small>Send Money → নম্বর লিখুন → পরিমাণ দিন → PIN দিয়ে নিশ্চিত করুন</small></span></div>
+<div class="pay-brand"><span class="pay-logo nagad-logo">N</span><span><b>Nagad Personal</b><strong>01730978082</strong><small>Send Money → নম্বর লিখুন → পরিমাণ দিন → PIN দিয়ে নিশ্চিত করুন</small></span></div>
+<p><b>গুরুত্বপূর্ণ:</b> এটি TEST MODE। এখনই কোনো বাস্তব টাকা পাঠাবেন না। বাস্তব পেমেন্ট চালুর আগে Admin-এর ঘোষণা দেখুন।</p>
 </div>
-<small>টাকা পাঠানোর পর সঠিক Transaction ID লিখে Deposit Request Submit করুন। অ্যাডমিন যাচাই করে অনুমোদন করবেন।</small>
-</div><div class="field"><label>পরিমাণ (৳)</label><input id="moneyAmount" type="number" min="50" placeholder="টাকার পরিমাণ"></div><div class="field"><label>পেমেন্ট মাধ্যম</label><select id="moneyMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></div><div class="field"><label id="walletLabel">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="moneyWallet" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field" id="trxField"><label>Transaction ID</label><input id="moneyTrx" placeholder="TrxID লিখুন"></div><button class="btn full" onclick="submitMoney()">REQUEST SUBMIT</button><button class="btn secondary full" onclick="$('moneyForm').classList.add('hide')">বাতিল</button></div><div class="notice">Deposit ন্যূনতম ৳৫০। Withdraw ন্যূনতম ৳২০০। সব অনুরোধ অ্যাডমিন যাচাই করবেন।</div></section>
+<small>TEST MODE-এ Deposit ও Withdraw API বন্ধ। নম্বরগুলো কেবল প্রদর্শনের জন্য।</small>
+</div><div class="field"><label>পরিমাণ (৳)</label><input id="moneyAmount" type="number" min="50" placeholder="টাকার পরিমাণ"></div><div class="field"><label>পেমেন্ট মাধ্যম</label><select id="moneyMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></div><div class="field"><label id="walletLabel">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="moneyWallet" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field" id="trxField"><label>Transaction ID</label><input id="moneyTrx" placeholder="সম্পূর্ণ TrxID লিখুন" minlength="8" maxlength="80" autocomplete="off" autocapitalize="characters"></div><button class="btn full" onclick="submitMoney()">REQUEST SUBMIT</button><button class="btn secondary full" onclick="$('moneyForm').classList.add('hide')">বাতিল</button></div><div class="notice">Deposit ন্যূনতম ৳৫০। Withdraw ন্যূনতম ৳২০০। সব অনুরোধ অ্যাডমিন যাচাই করবেন।</div></section>
 <section id="history" class="page"><div class="title"><h2>📜 Game & Wallet History</h2><span>REQUESTS</span></div><div class="card" id="historyList">লোড হচ্ছে…</div></section>
 <section id="profile" class="page">
 <div class="title"><h2>👤 My Profile</h2><span>LUDOWIN</span></div>
@@ -70,7 +136,7 @@
 <div class="profile-menu">
 <button class="profile-option" onclick="go('wallet')"><span class="option-icon gold">৳</span><span><b>Deposit / টাকা জমা</b><small>bKash ও Nagad দিয়ে টাকা জমা দিন</small></span><i>›</i></button>
 <button class="profile-option" onclick="go('wallet');setTimeout(()=>showMoney('withdraw'),100)"><span class="option-icon green">↗</span><span><b>Withdraw / টাকা উত্তোলন</b><small>উত্তোলনের আবেদন করুন</small></span><i>›</i></button>
-<button class="profile-option" onclick="openInfo('privacy')"><span class="option-icon purple">🔒</span><span><b>Privacy Policy / গোপনীয়তা নীতি</b><small>সম্পূর্ণ নীতিমালা ও ব্যবহারের নিয়ম</small></span><i>›</i></button>
+<button class="profile-option" onclick="openInfo('privacy')"><span class="option-icon purple">📜</span><span><b>Policy & Rules / নীতিমালা</b><small>Deposit, Withdraw, Referral ও Ludo গেমের নিয়ম</small></span><i>›</i></button>
 <a class="profile-option" href="https://wa.me/8801730978082" target="_blank" rel="noopener"><span class="option-icon whatsapp">☎</span><span><b>Live Chat / WhatsApp</b><small>01730978082 · সরাসরি যোগাযোগ</small></span><i>›</i></a>
 <div class="profile-option inactive"><span class="option-icon facebook">f</span><span><b>Facebook Page</b><small>লিংক শীঘ্রই যুক্ত হবে</small></span><i>›</i></div>
 <div class="profile-option inactive"><span class="option-icon telegram">➤</span><span><b>Telegram Group</b><small>লিংক শীঘ্রই যুক্ত হবে</small></span><i>›</i></div>
@@ -82,32 +148,45 @@
 </section></div></main>
 <nav class="nav hide" id="nav"><button class="active" onclick="go('home',this)"><b>⌂</b>Home</button><button onclick="go('tournament',this)"><b>🏆</b>Tournament</button><button onclick="go('wallet',this)"><b>💰</b>Wallet</button><button onclick="go('history',this)"><b>📜</b>History</button><button onclick="go('profile',this)"><b>☻</b>Profile</button></nav></div>
 <script>
-let token=localStorage.getItem('lwtoken'),moneyKind='deposit';const $=id=>document.getElementById(id);async function api(path,method='GET',body=null){let r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token||'')},body:body?JSON.stringify(body):null});let j=await r.json();if(!r.ok)throw Error(j.detail||'অনুরোধ সফল হয়নি');return j}function showAuth(which){$('loginForm').classList.toggle('hide',which!=='login');$('signupForm').classList.toggle('hide',which!=='signup');$('loginTab').classList.toggle('active',which==='login');$('signupTab').classList.toggle('active',which==='signup');$('authMsg').textContent=''}async function login(){try{let j=await api('/login','POST',{phone:$('loginPhone').value.trim(),password:$('loginPass').value});setToken(j.token);await enter()}catch(e){$('authMsg').textContent=e.message}}async function signup(){try{let j=await api('/signup','POST',{username:$('signupName').value.trim(),phone:$('signupPhone').value.trim(),password:$('signupPass').value});setToken(j.token);await enter()}catch(e){$('authMsg').textContent=e.message}}function setToken(t){token=t;localStorage.setItem('lwtoken',t)}async function enter(){$('authView').classList.add('hide');$('appView').classList.remove('hide');$('nav').classList.remove('hide');await refresh()}function logout(){localStorage.removeItem('lwtoken');token=null;location.reload()}function go(id,btn){if(id==='tournament')loadGames();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else{let ix=['home','tournament','wallet','history','profile'].indexOf(id);document.querySelectorAll('.nav button')[ix].classList.add('active')}}function showMoney(k){moneyKind=k;$('moneyForm').classList.remove('hide');$('moneyTitle').textContent=k==='deposit'?'＋ Deposit Request':'↗ Withdraw Request';$('payInfo').classList.toggle('hide',k!=='deposit');$('moneyAmount').min=k==='deposit'?50:200;$('moneyAmount').placeholder=k==='deposit'?'Minimum ৳50':'Minimum ৳200';$('walletLabel').textContent=k==='deposit'?'যে নম্বর থেকে টাকা পাঠিয়েছেন':'যে নম্বরে টাকা নিতে চান';$('trxField').classList.toggle('hide',k!=='deposit')}async function submitMoney(){try{let amount=Number($('moneyAmount').value),method=$('moneyMethod').value,wallet=$('moneyWallet').value.trim(),trx=$('moneyTrx').value.trim();if(amount<(moneyKind==='deposit'?50:200))throw Error(moneyKind==='deposit'?'ন্যূনতম Deposit ৳৫০':'ন্যূনতম Withdraw ৳২০০');if(!wallet)throw Error('মোবাইল নম্বর দিন');let body={amount,method,wallet,trx:moneyKind==='deposit'?trx:'withdraw-'+Date.now()};if(moneyKind==='deposit'&&!trx)throw Error('Transaction ID দিন');let j=await api('/'+moneyKind,'POST',body);alert(j.message);$('moneyForm').classList.add('hide');$('moneyAmount').value='';$('moneyWallet').value='';$('moneyTrx').value='';await refresh()}catch(e){alert(e.message)}}function toggleNotifications(){let p=$('notificationPopup');p.classList.toggle('hide');if(!p.classList.contains('hide')){localStorage.setItem('lwNoticeSeen',p.dataset.latest||'');$('noticeDot').classList.add('hide')}}
+const API_BASE='https://ludowin-fixes-test-production.up.railway.app/api';
+let token=localStorage.getItem('lwtoken'),moneyKind='deposit';const $=id=>document.getElementById(id);
+let uiDialogResolve=null;
+function uiDialogFinish(value){$('uiDialog').style.display='none';if(uiDialogResolve){const r=uiDialogResolve;uiDialogResolve=null;r(value);}}
+function uiConfirm(message){return new Promise(resolve=>{uiDialogResolve=resolve;$('uiDialogTitle').textContent='নিশ্চিত করুন';$('uiDialogMessage').textContent=message;$('uiDialogCancel').style.display='inline-block';$('uiDialogOk').textContent='হ্যাঁ';$('uiDialog').style.display='flex';$('uiDialogOk').onclick=()=>uiDialogFinish(true);$('uiDialogCancel').onclick=()=>uiDialogFinish(false);});}
+function uiAlert(message){const t=$('uiToast');t.textContent=message;t.style.display='block';clearTimeout(window.lwToastTimer);window.lwToastTimer=setTimeout(()=>t.style.display='none',2600);}
+async function api(path,method='GET',body=null){let r=await fetch(API_BASE+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token||'')},body:body?JSON.stringify(body):null});let j=await r.json();if(!r.ok)throw Error(j.detail||'অনুরোধ সফল হয়নি');return j}function showAuth(which){$('loginForm').classList.toggle('hide',which!=='login');$('signupForm').classList.toggle('hide',which!=='signup');$('loginTab').classList.toggle('active',which==='login');$('signupTab').classList.toggle('active',which==='signup');$('authMsg').textContent=''}async function login(){try{let j=await api('/login','POST',{phone:$('loginPhone').value.trim(),password:$('loginPass').value});setToken(j.token);await enter()}catch(e){$('authMsg').textContent=e.message}}async function signup(){try{let j=await api('/signup','POST',{username:$('signupName').value.trim(),phone:$('signupPhone').value.trim(),password:$('signupPass').value});setToken(j.token);await enter()}catch(e){$('authMsg').textContent=e.message}}function setToken(t){token=t;localStorage.setItem('lwtoken',t)}async function enter(){$('authView').classList.add('hide');$('appView').classList.remove('hide');$('nav').classList.remove('hide');await refresh();maybeTelegramPopup()}function logout(){localStorage.removeItem('lwtoken');token=null;location.reload()}function go(id,btn){if(id==='tournament')loadGames();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else{let ix=['home','tournament','wallet','history','profile'].indexOf(id);document.querySelectorAll('.nav button')[ix].classList.add('active')}}function showMoney(k){moneyKind=k;$('moneyForm').classList.remove('hide');$('moneyTitle').textContent=k==='deposit'?'＋ Deposit Request':'↗ Withdraw Request';$('payInfo').classList.toggle('hide',k!=='deposit');$('moneyAmount').min=k==='deposit'?50:200;$('moneyAmount').placeholder=k==='deposit'?'Minimum ৳50':'Minimum ৳200';$('walletLabel').textContent=k==='deposit'?'যে নম্বর থেকে টাকা পাঠিয়েছেন':'যে নম্বরে টাকা নিতে চান';$('trxField').classList.toggle('hide',k!=='deposit')}async function submitMoney(){try{let amount=Number($('moneyAmount').value),method=$('moneyMethod').value,wallet=$('moneyWallet').value.trim(),trx=$('moneyTrx').value.trim();if(amount<(moneyKind==='deposit'?50:200))throw Error(moneyKind==='deposit'?'ন্যূনতম Deposit ৳৫০':'ন্যূনতম Withdraw ৳২০০');if(!wallet)throw Error('মোবাইল নম্বর দিন');let body={amount,method,wallet,trx:moneyKind==='deposit'?trx:'withdraw-'+Date.now()};if(moneyKind==='deposit'&&!trx)throw Error('Transaction ID দিন');let j=await api('/'+moneyKind,'POST',body);uiAlert(j.message);$('moneyForm').classList.add('hide');$('moneyAmount').value='';$('moneyWallet').value='';$('moneyTrx').value='';await refresh()}catch(e){uiAlert(e.message)}}function toggleNotifications(){let p=$('notificationPopup');p.classList.toggle('hide');if(!p.classList.contains('hide')){localStorage.setItem('lwNoticeSeen',p.dataset.latest||'');$('noticeDot').classList.add('hide')}}
 
 let lwLanguage=localStorage.getItem('lwLanguage')||'bn';
 function closeInfo(){if($('infoModal'))$('infoModal').classList.add('hide')}
+function maybeTelegramPopup(){
+ if(localStorage.getItem('lwTelegramPromptSeen'))return;
+ const wrap=document.createElement('div');wrap.className='info-modal';wrap.id='telegramWelcome';
+ wrap.innerHTML='<div class="info-panel" style="height:auto;max-height:90vh;border:1px solid #d4a72c;border-radius:22px;margin:auto;padding:22px"><div style="text-align:center;font-size:42px">➤</div><h2 style="text-align:center;color:#ffd700">LUDOWIN Telegram Group</h2><p style="text-align:center">নতুন আপডেট, ঘোষণা ও গুরুত্বপূর্ণ খবর পেতে আমাদের Telegram গ্রুপে যোগ দিন।</p><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://t.me/islamicnitikotha" target="_blank" rel="noopener" onclick="localStorage.setItem('lwTelegramPromptSeen','1')">JOIN TELEGRAM</a><button class="btn secondary full" onclick="localStorage.setItem('lwTelegramPromptSeen','1');document.getElementById('telegramWelcome').remove()">পরে করব</button></div>';
+ document.body.appendChild(wrap);
+}
+
 function openInfo(which){
  const title=$('infoTitle'), content=$('infoContent');
  const bn=lwLanguage==='bn';
  if(which==='privacy'){
- title.textContent=bn?'গোপনীয়তা নীতি ও সম্পূর্ণ নির্দেশিকা':'Privacy Policy & Complete Guide';
+ title.textContent=bn?'LUDOWIN — নীতিমালা ও গেমের নিয়ম':'LUDOWIN — Policy & Game Rules';
  content.innerHTML=bn?`
  <h3>১. LUDOWIN কীভাবে ব্যবহার করবেন</h3><ol><li>মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে Signup করুন বা Login করুন।</li><li>অ্যাপের Home, Tournament, Wallet, History ও Profile ঘুরে দেখুন।</li><li>ম্যাচে অংশ নেওয়ার আগে Entry Fee, পুরস্কার ও ম্যাচের শর্ত ভালোভাবে পড়ুন।</li><li>একটি ব্যক্তিগত অ্যাকাউন্ট ব্যবহার করুন এবং নিজের লগইন তথ্য গোপন রাখুন।</li></ol>
- <h3>২. Deposit করার নিয়ম</h3><ol><li>Wallet থেকে Deposit নির্বাচন করুন।</li><li>bKash Personal অথবা Nagad Personal বেছে নিন।</li><li>নির্বাচিত নম্বরে Send Money করুন: <b>01730978082</b>।</li><li>টাকার পরিমাণ, নিজের পাঠানো নম্বর এবং Transaction ID লিখুন।</li><li>Request Submit করুন। অ্যাডমিন যাচাই করে অনুমোদন করলে ব্যালেন্স আপডেট হবে।</li></ol><p><b>ন্যূনতম Deposit: ৳৫০।</b> ভুল নম্বরে টাকা পাঠানোর আগে নম্বর যাচাই করুন।</p>
+ <h3>২. Deposit করার নিয়ম</h3><ol><li>Wallet থেকে Deposit নির্বাচন করুন।</li><li>bKash Personal অথবা Nagad Personal বেছে নিন।</li><li>এটি Test Mode — কোনো বাস্তব টাকা পাঠাবেন না।</li><li>টাকার পরিমাণ, নিজের পাঠানো নম্বর এবং Transaction ID লিখুন।</li><li>Request Submit করুন। অ্যাডমিন যাচাই করে অনুমোদন করলে ব্যালেন্স আপডেট হবে।</li></ol><p><b>ন্যূনতম Deposit: ৳৫০।</b> ভুল নম্বরে টাকা পাঠানোর আগে নম্বর যাচাই করুন।</p>
  <h3>৩. Withdraw করার নিয়ম</h3><ol><li>Wallet থেকে Withdraw নির্বাচন করুন।</li><li>টাকার পরিমাণ ও যে নম্বরে টাকা নিতে চান সেটি লিখুন।</li><li>Withdraw Request Submit করুন।</li><li>অ্যাডমিন যাচাই করে পেমেন্ট সম্পন্ন করবেন; অ্যাপের History/Notification-এ অবস্থা দেখুন।</li></ol><p><b>ন্যূনতম Withdraw: ৳২০০।</b> Deposit-এর টাকা, Welcome Bonus, Referral Bonus বা অন্য Bonus উত্তোলনযোগ্য নয়। শুধুমাত্র ম্যাচে বৈধভাবে অর্জিত জেতার টাকা উত্তোলনযোগ্য।</p>
  <h3>৪. কোন কারণে Account Ban বা Suspend হতে পারে</h3><ul><li>একাধিক বা ভুয়া অ্যাকাউন্ট তৈরি করা।</li><li>ভুল Transaction ID, ভুয়া পেমেন্ট প্রমাণ বা প্রতারণার চেষ্টা।</li><li>গেমে Cheat, Hack, Bot বা অননুমোদিত সফটওয়্যার ব্যবহার।</li><li>অন্য খেলোয়াড়ের সঙ্গে ফলাফল সাজানো বা ম্যাচে কারচুপি।</li><li>অন্যের অ্যাকাউন্ট ব্যবহার, হুমকি, হয়রানি বা অশালীন আচরণ।</li><li>অ্যাপের নিরাপত্তা নষ্ট করার চেষ্টা বা নিয়ম ভঙ্গ।</li></ul><p>অভিযোগ বা সন্দেহ থাকলে যাচাই চলাকালে অ্যাকাউন্ট সাময়িকভাবে সীমিত হতে পারে। ভুল সিদ্ধান্ত মনে হলে Support-এ যোগাযোগ করুন।</p>
  <h3>৫. Fair Play ও ম্যাচের নিয়ম</h3><ul><li>ম্যাচে যোগ দেওয়ার আগে Entry Fee ও পুরস্কার নিশ্চিত করুন।</li><li>নিজের পালা অনুযায়ী খেলুন; ইচ্ছাকৃতভাবে ম্যাচ নষ্ট করবেন না।</li><li>প্রতিপক্ষকে সম্মান করুন এবং ফলাফল নিয়ে বিরোধ হলে প্রমাণসহ রিপোর্ট করুন।</li><li>প্রযুক্তিগত সমস্যা হলে Support-এ জানান; যাচাই ছাড়া জয়ের দাবি গ্রহণ করা হবে না।</li></ul>
  <h3>৬. Privacy / ব্যক্তিগত তথ্য</h3><p>অ্যাকাউন্ট পরিচালনা, পেমেন্ট যাচাই, নিরাপত্তা, নোটিফিকেশন ও Support দেওয়ার জন্য প্রয়োজনীয় তথ্য ব্যবহার করা হয়। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না। নিরাপত্তা ও আইনগত প্রয়োজন ছাড়া ব্যক্তিগত তথ্যের অপব্যবহার করা যাবে না।</p>
- <h3>৭. Refund, Referral ও Bonus</h3><p>ভুল পেমেন্ট, ডুপ্লিকেট লেনদেন বা বাতিল ম্যাচের অভিযোগ প্রমাণসহ Support-এ জানান। Refund বা Referral Bonus প্রযোজ্য হলে অ্যাডমিন যাচাই করে সিদ্ধান্ত দেবেন। Bonus-এর শর্ত অফার অনুযায়ী প্রযোজ্য হবে।</p>
+ <h3>৭. Referral ও কমিশনের নিয়ম</h3><ol><li>নতুন Customer-কে Referral Link/Code দিয়ে অ্যাকাউন্ট খুলতে হবে।</li><li>নতুন Customer-কে নিজের অ্যাকাউন্টে সফলভাবে Deposit করতে হবে এবং অন্তত একটি Ludo ম্যাচ সম্পন্ন করতে হবে।</li><li>দুই শর্ত পূরণ হলে রেফারকারী একবারই ৳১৫ কমিশন পাবেন। একই Customer-এর জন্য দ্বিতীয়বার কমিশন হবে না।</li><li>Self-referral, ভুয়া/একাধিক অ্যাকাউন্ট বা প্রতারণামূলক Referral বাতিল হবে।</li><li>Admin Panel-এ Referral ও কমিশনের হিসাব দেখা ও যাচাই করা হবে।</li></ol><h3>৮. Refund ও Bonus</h3><p>ভুল পেমেন্ট, ডুপ্লিকেট লেনদেন বা বাতিল ম্যাচের অভিযোগ প্রমাণসহ Support-এ জানান। Refund ও Bonus যাচাই সাপেক্ষে প্রক্রিয়া হবে।</p>
  <h3>৮. Support ও Dispute</h3><p>সহায়তার জন্য WhatsApp Live Chat: <b>01730978082</b>। পেমেন্টের Transaction ID, পরিমাণ ও সমস্যার বিবরণ দিন। যাচাইয়ের জন্য সময় লাগতে পারে।</p>
  <p><b>গুরুত্বপূর্ণ:</b> অর্থ লেনদেন বা Paid Match ব্যবহারের আগে আপনার এলাকার আইন ও বয়সসংক্রান্ত বিধিনিষেধ মেনে চলুন।</p>`:`
  <h3>1. How to use LUDOWIN</h3><ol><li>Sign up or log in using your mobile number and password.</li><li>Explore Home, Tournament, Wallet, History and Profile.</li><li>Read the entry fee, prize and match conditions before joining.</li><li>Use one genuine account and keep your login details private.</li></ol>
- <h3>2. How to Deposit</h3><ol><li>Open Wallet and choose Deposit.</li><li>Select bKash Personal or Nagad Personal.</li><li>Send Money to <b>01730978082</b>.</li><li>Enter amount, sender number and Transaction ID.</li><li>Submit the request. Admin will verify and approve it.</li></ol><p><b>Minimum Deposit: ৳50.</b> Verify the number before sending money.</p>
+ <h3>2. How to Deposit</h3><ol><li>Open Wallet and choose Deposit.</li><li>Select bKash Personal or Nagad Personal.</li><li>This is Test Mode — do not send real money.</li><li>Enter amount, sender number and Transaction ID.</li><li>Submit the request. Admin will verify and approve it.</li></ol><p><b>Minimum Deposit: ৳50.</b> Verify the number before sending money.</p>
  <h3>3. How to Withdraw</h3><ol><li>Choose Withdraw in Wallet.</li><li>Enter amount and receiving number.</li><li>Submit your withdrawal request.</li><li>Admin will verify and process payment. Check History/Notifications for status.</li></ol><p><b>Minimum Withdraw: ৳200.</b> Deposits, Welcome Bonuses, Referral Bonuses and other bonus funds are not withdrawable. Only valid match winnings can be withdrawn.</p>
  <h3>4. Reasons for Account Ban or Suspension</h3><ul><li>Creating multiple or fake accounts.</li><li>Submitting false Transaction IDs or fake payment proof.</li><li>Cheating, hacking, bots or unauthorized software.</li><li>Match fixing or manipulating results.</li><li>Using another person's account, threats, harassment or abusive conduct.</li><li>Attempting to compromise app security or repeatedly breaking rules.</li></ul><p>An account may be temporarily restricted while a complaint is investigated. Contact Support if you believe a decision is incorrect.</p>
  <h3>5. Fair Play and Match Rules</h3><ul><li>Confirm entry fee and prize before joining.</li><li>Play fairly and do not intentionally disrupt a match.</li><li>Respect other players and report disputes with evidence.</li><li>Technical issues and winner claims are subject to verification.</li></ul>
  <h3>6. Privacy</h3><p>Necessary information may be used for account operation, payment verification, security, notifications and support. Never share your password.</p>
- <h3>7. Refunds, Referrals and Bonuses</h3><p>Report incorrect payments, duplicate transactions or cancelled-match issues to Support with evidence. Admin will review applicable refunds and referral rewards under the relevant offer terms.</p>
+ <h3>7. Referral Commission</h3><ol><li>A new customer must register using a valid referral link/code.</li><li>The referred customer must make a successful deposit and complete at least one Ludo match.</li><li>After both conditions are met, the referrer receives ৳15 once for that customer.</li><li>No second commission is paid for the same customer. Self-referrals, duplicate/fake accounts and abuse are disqualified.</li><li>Admin can review referral and commission records.</li></ol><h3>8. Refunds and Bonuses</h3><p>Report incorrect payments, duplicate transactions or cancelled-match issues to Support with evidence. Admin will review applicable refunds and bonuses.</p>
  <h3>8. Support and Disputes</h3><p>WhatsApp Live Chat: <b>01730978082</b>. Provide your Transaction ID, amount and issue details. Verification may take time.</p>
  <p><b>Important:</b> Follow applicable local laws and age restrictions before using paid matches or money services.</p>`;
  }else if(which==='language'){
@@ -115,22 +194,52 @@ function openInfo(which){
  content.innerHTML='<p>অ্যাপের ভাষা নির্বাচন করুন / Select your preferred language.</p><button class="btn full" onclick="changeLanguage(&quot;bn&quot;)">বাংলা (Bangla)</button><button class="btn secondary full" onclick="changeLanguage(&quot;en&quot;)">English</button>';
  }else{
  title.textContent=bn?'LUDOWIN সম্পর্কে':'About LUDOWIN';
- content.innerHTML=bn?'<h3>🎲 LUDOWIN</h3><p>LUDOWIN একটি Ludo Tournament অ্যাপ। এখানে অ্যাকাউন্ট, টুর্নামেন্ট, Wallet, Deposit, Withdraw Request, History ও Support সুবিধা রয়েছে।</p><p>ম্যাচের ফলাফল ও পেমেন্ট অ্যাডমিন যাচাইয়ের অধীন।</p>':'<h3>🎲 LUDOWIN</h3><p>LUDOWIN is a Ludo Tournament app with account, tournament, wallet, deposit, withdrawal request, history and support features.</p><p>Match results and payments are subject to admin verification.</p>';
+ content.innerHTML=bn?'<h3>🎲 LUDOWIN</h3><p>LUDOWIN একটি Ludo Tournament অ্যাপ। এখানে অ্যাকাউন্ট, টুর্নামেন্ট, Wallet, Deposit, Withdraw Request, History ও Support সুবিধা রয়েছে।</p><p>ম্যাচের ফলাফল ও পেমেন্ট অ্যাডমিন যাচাইয়ের অধীন।</p><div class="notice"><b>App Version:</b> 1.0.0<br><b>Package:</b> com.ludowin.game<br><b>Mode:</b> Test / পরীক্ষামূলক</div><p>© LUDOWIN — All rights reserved.</p>':'<h3>🎲 LUDOWIN</h3><p>LUDOWIN is a Ludo Tournament app with account, tournament, wallet, deposit, withdrawal request, history and support features.</p><p>Match results and payments are subject to admin verification.</p><div class="notice"><b>App Version:</b> 1.0.0<br><b>Package:</b> com.ludowin.game<br><b>Mode:</b> Test</div><p>© LUDOWIN — All rights reserved.</p>';
  }
  $('infoModal').classList.remove('hide');
 }
-function changeLanguage(lang){lwLanguage=lang;localStorage.setItem('lwLanguage',lang);closeInfo();alert(lang==='bn'?'বাংলা ভাষা নির্বাচন করা হয়েছে।':'English language selected.');}
+function changeLanguage(lang){lwLanguage=lang;localStorage.setItem('lwLanguage',lang);closeInfo();uiAlert(lang==='bn'?'বাংলা ভাষা নির্বাচন করা হয়েছে।':'English language selected.');}
 
 
 function gameSafe(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function customerOfferMarkup(offers){
+ if(!offers.length)return '<div class="offer-empty">🎁 বর্তমানে কোনো Active Offer নেই। নতুন অফার Admin Panel থেকে চালু হলে এখানে দেখা যাবে।</div>';
+ return offers.map(o=>'<div class="card">'+(o.image?'<img src="'+gameSafe(o.image)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:9px">':'')+'<b style="color:#ffe17a;font-size:15px">'+gameSafe(o.title)+'</b><p class="muted">'+gameSafe(o.description)+'</p>'+(o.link?'<a href="'+gameSafe(o.link)+'" target="_blank" rel="noopener" style="color:#ffd700;font-weight:800">বিস্তারিত দেখুন ↗</a>':'')+'</div>').join('');
+}
+async function loadCustomerOffers(){
+ const box=$('customerOffers'),homeBox=$('homeCustomerOffers');
+ try{
+  const r=await fetch(API_BASE+'/offers');if(!r.ok)throw Error('Offers unavailable');
+  const offers=await r.json(),markup=customerOfferMarkup(offers);
+  if(box)box.innerHTML='<div class="title"><h2>🎁 বিশেষ অফার</h2><span>OFFERS</span></div>'+markup;
+  if(homeBox)homeBox.innerHTML=markup;
+ }catch(e){
+  if(box)box.innerHTML='<div class="card">Offer লোড করা যায়নি। আবার চেষ্টা করুন।</div>';
+  if(homeBox)homeBox.innerHTML='<div class="offer-empty">Offer লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
+ }
+}
+async function toggleHomeOffers(){
+ const panel=$('homeOffersPanel');if(!panel)return;
+ const opening=panel.classList.contains('hide');
+ panel.classList.toggle('hide',!opening);
+ if(opening)await loadCustomerOffers();
+}
+async function leaveLiveMatch(){
+ if(!liveMatchId)return;
+ if(!(await uiConfirm('ম্যাচ ছেড়ে দিতে চান? প্রথম চালের আগে এন্ট্রি ফি ফেরত হবে; প্রথম চালের পরে প্রতিপক্ষ জিতবে।')))return;
+ try{const result=await api('/matches/'+liveMatchId+'/leave','POST');if(livePoll){clearInterval(livePoll);livePoll=null;}
+ $('diceInfo').textContent=result.message||'ম্যাচ শেষ';$('tokenControls').innerHTML='';$('matchInfo').textContent=result.status==='cancelled'?'ম্যাচ বাতিল — রিফান্ড সম্পন্ন':'ম্যাচ শেষ — প্রতিপক্ষ বিজয়ী';await refresh();
+ }catch(e){uiAlert(e.message);}
+}
 async function loadGames(){
+ loadCustomerOffers();
  const box=$('customerGameList');
  if(!box)return;
  box.innerHTML='<div class="card">গেম লোড হচ্ছে...</div>';
  try{
-  const r=await fetch('/api/games');
+  const r=await fetch(API_BASE+'/games');
   if(!r.ok)throw Error('Game API error: '+r.status);
   const games=await r.json();
   $('gameCount').textContent=games.length+' ACTIVE GAMES';
@@ -153,16 +262,48 @@ async function loadGames(){
  }
 }
 
-async function joinGame(gameId){try{if(!token)throw Error("আগে Login করুন");let j=await api("/matches/join","POST",{game_id:gameId});if(j.status==="waiting"){alert("আপনার ম্যাচের জন্য দ্বিতীয় খেলোয়াড় অপেক্ষা করছে।");}else{alert("প্রতিপক্ষ পাওয়া গেছে! Match ID: "+j.match_id);}await refresh();}catch(e){alert(e.message);}}
+async function joinGame(gameId){try{if(!token)throw Error("আগে Login করুন");let j=await api("/matches/join","POST",{game_id:gameId});if(j.status==="waiting"){uiAlert("আপনার ম্যাচের জন্য দ্বিতীয় খেলোয়াড় অপেক্ষা করছে।");}else{uiAlert("প্রতিপক্ষ পাওয়া গেছে! Match ID: "+j.match_id);}await refresh();}catch(e){uiAlert(e.message);}}
 
-async function refresh(){try{let m=await api('/me');currentUserId=Number(m.id);currentUsername=m.username;$('headerUser').textContent=m.username.toUpperCase();$('homeBalance').textContent='৳'+m.balance;$('walletBalance').textContent='৳'+m.balance;$('profileName').textContent=m.username;$('profilePhone').textContent=m.phone;let hs=await api('/history');$('historyList').innerHTML=hs.map(h=>`<div class="rowitem"><b>${h.kind==='deposit'?'Deposit':'Withdraw'} • ৳${h.amount}</b><br><span class="status ${h.status}">${h.status.toUpperCase()}</span> · ${h.method||''}<br><small>${h.created||''} ${h.reason||''}</small></div>`).join('')||'এখনো কোনো অনুরোধ নেই';let ns=await api('/notices');$('noticeItems').innerHTML=ns.map(n=>`<div class="rowitem"><b>${n.title}</b><br>${n.body}<br><small>${n.created}</small></div>`).join('')||'কোনো নোটিফিকেশন নেই';let latest=ns.length?ns[0].created:'';$('notificationPopup').dataset.latest=latest;let seen=localStorage.getItem('lwNoticeSeen')||'';$('noticeDot').classList.toggle('hide',!latest||latest===seen)}catch(e){if(token)logout()}}if(token)enter().catch(()=>logout());
+async function refresh(){try{let m=await api('/me');currentUserId=Number(m.id);currentUsername=m.username;$('headerUser').textContent=m.username.toUpperCase();$('homeBalance').textContent='৳'+m.balance;$('walletBalance').textContent='৳'+m.balance;$('profileName').textContent=m.username;$('profilePhone').textContent=m.phone;let hs=await api('/history');$('historyList').innerHTML=hs.map(h=>`<div class="rowitem"><b>${h.kind==='deposit'?'Deposit':'Withdraw'} • ৳${h.amount}</b><br><span class="status ${h.status}">${h.status.toUpperCase()}</span> · ${h.method||''}<br><small>${h.created||''} ${h.reason||''}</small></div>`).join('')||'এখনো কোনো অনুরোধ নেই';let ns=await api('/notices');$('noticeItems').innerHTML=ns.map(n=>`<div class="rowitem"><b>${n.title}</b><br>${n.body}<br><small>${n.created}</small></div>`).join('')||'কোনো নোটিফিকেশন নেই';let latest=ns.length?ns[0].created:'';$('notificationPopup').dataset.latest=latest;let seen=localStorage.getItem('lwNoticeSeen')||'';$('noticeDot').classList.toggle('hide',!latest||latest===seen);let active=await api('/matches/active');if(active.match_id&&Number(active.match_id)!==Number(liveMatchId))startLiveMatch(active.match_id)}catch(e){if(token)logout()}}if(token)enter().catch(()=>logout());
 
-let liveMatchId=null,livePoll=null,currentUsername="",currentUserId=0,legalMoves=[];
+let liveMatchId=null,livePoll=null,currentUsername="",currentUserId=0,legalMoves=[],completedMatchShown=null;
 function closeLiveMatch(){if(livePoll){clearInterval(livePoll);livePoll=null;}liveMatchId=null;$("liveMatchBoard").classList.add("hide");}
-function startLiveMatch(id){liveMatchId=id;$("liveMatchBoard").classList.remove("hide");pollLiveMatch();if(livePoll)clearInterval(livePoll);livePoll=setInterval(pollLiveMatch,1500);}
+function startLiveMatch(id){if(Number(liveMatchId)!==Number(id))completedMatchShown=null;liveMatchId=id;$("liveMatchBoard").classList.remove("hide");pollLiveMatch();if(livePoll)clearInterval(livePoll);livePoll=setInterval(pollLiveMatch,1500);}
 function possibleMoves(m,slot){let st=JSON.parse(m.state_json||"{}"),dice=Number(m.dice_value);if(!dice)return [];return st.players[slot].map((v,i)=>v===-1?(dice===6?i:-1):(v+dice<=56?i:-1)).filter(i=>i>=0);}
-async function pollLiveMatch(){if(!liveMatchId)return;try{let m=await api("/matches/"+liveMatchId);let slot=Number(m.player1_id)===currentUserId?"1":"2";let mine=Number(m.player1_id)===currentUserId||Number(m.player2_id)===currentUserId;let st=JSON.parse(m.state_json||"{}");if(m.status==="waiting"){$("matchInfo").textContent="Match #"+m.id+" — দ্বিতীয় খেলোয়াড়ের অপেক্ষায়...";$("ludoBoard").innerHTML="";$("diceInfo").textContent="অন্য খেলোয়াড় JOIN করলে খেলা শুরু হবে";$("tokenControls").innerHTML="";return;}if(!mine)throw Error("আপনি এই ম্যাচের খেলোয়াড় নন");let myTurn=Number(m.turn_user_id)===currentUserId;$("matchInfo").innerHTML="ম্যাচ #"+m.id+" · "+gameSafe(m.player1_name)+" বনাম "+gameSafe(m.player2_name)+"<br>অবস্থা: "+gameSafe(m.status)+" · "+(myTurn?"আপনার পালা":"প্রতিপক্ষের পালা");let a=st.players["1"],b=st.players["2"];$("ludoBoard").innerHTML=`<div style="background:#dff5e5;color:#174b2c;padding:12px;border-radius:10px;text-align:center"><b>🟢 ${gameSafe(m.player1_name)}</b><br>গুটি: ${a.map((v,i)=>"গুটি "+(i+1)+": "+(v===-1?"ঘরে":v===56?"HOME":v)).join("<br>")}</div><div style="background:#eee;color:#222;padding:12px;border-radius:10px;text-align:center"><b>🎲 LUDO</b><br>ম্যাচ #${m.id}<br>${m.winner_id?"🏆 খেলা শেষ":"লাইভ ম্যাচ"}</div><div style="background:#f8dfdf;color:#641c1c;padding:12px;border-radius:10px;text-align:center"><b>🔴 ${gameSafe(m.player2_name||"অপেক্ষায়")}</b><br>গুটি: ${b.map((v,i)=>"গুটি "+(i+1)+": "+(v===-1?"ঘরে":v===56?"HOME":v)).join("<br>")}</div>`;if(m.dice_value===null)legalMoves=[];else legalMoves=possibleMoves(m,slot);$("diceInfo").textContent=m.dice_value===null?"পাশা চালুন": "পাশায় উঠেছে: "+m.dice_value;$("tokenControls").innerHTML="";if(m.status==="completed"){$("diceInfo").textContent="🏆 বিজয়ী: "+(m.winner_id===m.player1_id?m.player1_name:m.player2_name);return;}if(myTurn&&m.dice_value===null){let r=document.createElement("button");r.className="btn full";r.textContent="🎲 পাশা চালুন";r.onclick=rollLiveDice;$("tokenControls").appendChild(r);}if(myTurn&&m.dice_value!==null){legalMoves.forEach(i=>{let b=document.createElement("button");b.className="btn";b.textContent="গুটি "+(i+1)+" চালান";b.onclick=()=>moveLiveToken(i);$("tokenControls").appendChild(b);});}}catch(e){$("matchInfo").textContent="ম্যাচ আপডেট: "+e.message;}}
-async function rollLiveDice(){try{let r=await api("/matches/"+liveMatchId+"/roll","POST");legalMoves=r.legal_moves||[];await pollLiveMatch();}catch(e){alert(e.message);}}
-async function moveLiveToken(i){try{await api("/matches/"+liveMatchId+"/move?token_index="+i,"POST");legalMoves=[];await pollLiveMatch();await refresh();}catch(e){alert(e.message);}}
-async function joinGame(gameId){try{if(!token)throw Error("আগে Login করুন");let j=await api("/matches/join","POST",{game_id:gameId});startLiveMatch(j.match_id);if(j.status==="waiting")alert("দ্বিতীয় খেলোয়াড়ের জন্য অপেক্ষা করুন।");else alert("প্রতিপক্ষ পাওয়া গেছে! ম্যাচ শুরু হয়েছে।");await refresh();}catch(e){alert(e.message);}}
+function renderLudoBoard(m,st){
+ const size=24,coords=[
+ [6,1],[6,2],[6,3],[6,4],[6,5],
+ [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+ [1,8],[2,8],[3,8],[4,8],[5,8],
+ [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+ [8,13],[8,12],[8,11],[8,10],[8,9],
+ [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+ [13,6],[12,6],[11,6],[10,6],[9,6],
+ [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+ ];
+ let svg='<svg viewBox="0 0 360 360" role="img" aria-label="Live Ludo board" style="width:100%;max-width:360px;height:auto;display:block;margin:auto;background:#f8f2e5;border:4px solid #d5b45b;border-radius:12px">';
+ const bases=[['#e74c3c',0,0],['#27ae60',216,0],['#3498db',0,216],['#f1c40f',216,216]];
+ bases.forEach(b=>{svg+='<rect x="'+b[1]+'" y="'+b[2]+'" width="144" height="144" fill="'+b[0]+'" stroke="#38204c" stroke-width="2"/><rect x="'+(b[1]+24)+'" y="'+(b[2]+24)+'" width="96" height="96" rx="10" fill="#fff" stroke="#38204c" stroke-width="2"/>';});
+ const safe=[0,8,13,21,26,34,39,47];
+ coords.forEach((p,i)=>{const x=p[1]*size,y=p[0]*size;let fill=safe.includes(i)?'#ffe7a0':'#fff';if(i===0)fill='#9ec9f5';if(i===26)fill='#9de0b5';svg+='<rect x="'+x+'" y="'+y+'" width="24" height="24" fill="'+fill+'" stroke="#8b7b6a" stroke-width="1"/>';if(safe.includes(i))svg+='<text x="'+(x+12)+'" y="'+(y+17)+'" text-anchor="middle" font-size="15" fill="#705a38">★</text>';});
+ const lanes={"1":[[7,1],[7,2],[7,3],[7,4],[7,5]],"2":[[7,13],[7,12],[7,11],[7,10],[7,9]]};
+ lanes["1"].forEach(p=>svg+='<rect x="'+(p[1]*24)+'" y="'+(p[0]*24)+'" width="24" height="24" fill="#9ec9f5" stroke="#8b7b6a"/>');
+ lanes["2"].forEach(p=>svg+='<rect x="'+(p[1]*24)+'" y="'+(p[0]*24)+'" width="24" height="24" fill="#9de0b5" stroke="#8b7b6a"/>');
+ svg+='<rect x="144" y="144" width="72" height="72" fill="#fff" stroke="#38204c" stroke-width="2"/><polygon points="144,144 180,180 144,216" fill="#e74c3c"/><polygon points="144,144 216,144 180,180" fill="#27ae60"/><polygon points="216,144 216,216 180,180" fill="#f1c40f"/><polygon points="144,216 216,216 180,180" fill="#3498db"/>';
+ const homes={"1":[[48,264],[96,264],[48,312],[96,312]],"2":[[264,48],[312,48],[264,96],[312,96]]};
+ function token(slot,index,pos){
+  let cx,cy;const color=slot==="1"?"#1769aa":"#146b39";
+  if(pos===-1){const h=homes[slot][index];cx=h[0];cy=h[1];}
+  else if(pos>=52){const p=lanes[slot][Math.min(4,pos-52)];cx=p[1]*24+12;cy=p[0]*24+12;}
+  else{const start=slot==="1"?0:26;const p=coords[(start+pos)%52];cx=p[1]*24+12;cy=p[0]*24+12;}
+  const offset=index%2===0?-4:4;
+  svg+='<circle cx="'+(cx+offset)+'" cy="'+(cy+offset)+'" r="8" fill="'+color+'" stroke="#fff" stroke-width="2"/><text x="'+(cx+offset)+'" y="'+(cy+offset+3)+'" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff">'+(index+1)+'</text>';
+ }
+ ["1","2"].forEach(slot=>(st.players[slot]||[-1,-1,-1,-1]).forEach((pos,i)=>token(slot,i,pos)));
+ svg+='</svg>';return svg;
+}
+async function pollLiveMatch(){if(!liveMatchId)return;try{let m=await api("/matches/"+liveMatchId);let slot=Number(m.player1_id)===currentUserId?"1":"2";let mine=Number(m.player1_id)===currentUserId||Number(m.player2_id)===currentUserId;let st=JSON.parse(m.state_json||"{}");if(m.status==="waiting"){$("matchInfo").textContent="Match #"+m.id+" — দ্বিতীয় খেলোয়াড়ের অপেক্ষায়...";$("ludoBoard").innerHTML="";$("diceInfo").textContent="অন্য খেলোয়াড় JOIN করলে খেলা শুরু হবে";$("tokenControls").innerHTML="";return;}if(m.status==="cancelled"){$("matchInfo").textContent="ম্যাচ বাতিল — এন্ট্রি ফি ফেরত দেওয়া হয়েছে";$("diceInfo").textContent="এই ম্যাচ আর সক্রিয় নয়";$("tokenControls").innerHTML="";if(livePoll){clearInterval(livePoll);livePoll=null;}return;}if(!mine)throw Error("আপনি এই ম্যাচের খেলোয়াড় নন");let myTurn=Number(m.turn_user_id)===currentUserId;$("matchInfo").innerHTML="ম্যাচ #"+m.id+" · "+gameSafe(m.player1_name)+" বনাম "+gameSafe(m.player2_name)+"<br>অবস্থা: "+gameSafe(m.status)+" · "+(myTurn?"আপনার পালা":"প্রতিপক্ষের পালা");let a=st.players["1"],b=st.players["2"];$("ludoBoard").innerHTML=renderLudoBoard(m,st);if(m.dice_value===null)legalMoves=[];else legalMoves=possibleMoves(m,slot);$("diceInfo").textContent=m.dice_value===null?"পাশা চালুন": "পাশায় উঠেছে: "+m.dice_value;$("tokenControls").innerHTML="";if(m.status==="completed"){$("diceInfo").textContent="🏆 বিজয়ী: "+(m.winner_id===m.player1_id?m.player1_name:m.player2_name);if(completedMatchShown!==Number(m.id)){completedMatchShown=Number(m.id);uiAlert(Number(m.winner_id)===currentUserId?"অভিনন্দন! আপনি ম্যাচ জিতেছেন।":"ম্যাচ শেষ। আপনি এই ম্যাচে হেরেছেন।");}if(livePoll){clearInterval(livePoll);livePoll=null;}return;}if(myTurn&&m.dice_value===null){let r=document.createElement("button");r.className="btn full";r.textContent="🎲 পাশা চালুন";r.onclick=rollLiveDice;$("tokenControls").appendChild(r);}if(myTurn&&m.dice_value!==null){legalMoves.forEach(i=>{let b=document.createElement("button");b.className="btn";b.textContent="গুটি "+(i+1)+" চালান";b.onclick=()=>moveLiveToken(i);$("tokenControls").appendChild(b);});}}catch(e){$("matchInfo").textContent="ম্যাচ আপডেট: "+e.message;}}
+async function rollLiveDice(){try{let r=await api("/matches/"+liveMatchId+"/roll","POST");legalMoves=r.legal_moves||[];await pollLiveMatch();}catch(e){uiAlert(e.message);}}
+async function moveLiveToken(i){try{await api("/matches/"+liveMatchId+"/move?token_index="+i,"POST");legalMoves=[];await pollLiveMatch();await refresh();}catch(e){uiAlert(e.message);}}
+async function joinGame(gameId){try{if(!token)throw Error("আগে Login করুন");let j=await api("/matches/join","POST",{game_id:gameId});startLiveMatch(j.match_id);if(j.status==="waiting")uiAlert("দ্বিতীয় খেলোয়াড়ের জন্য অপেক্ষা করুন।");else uiAlert("প্রতিপক্ষ পাওয়া গেছে! ম্যাচ শুরু হয়েছে।");await refresh();}catch(e){uiAlert(e.message);}}
 </script></body></html>
